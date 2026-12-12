@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.domains.chat import router as chat_router
+from app.domains.chat import service
 from app.domains.chat.ports import ExternalServiceError
 from app.main import app
 
@@ -143,3 +144,57 @@ def test_chapter_text_is_served_only_for_selected_chapters(ctx, tmp_path, monkey
     }
     assert client.get(url, params={"chapters": "1"}).status_code == 403
     assert client.get("/api/books/white-nights/chapters/9", params={"chapters": "9"}).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("raw", "reply", "status"),
+    [
+        ('{"reply": "그날 밤이었지요.", "status": "answered"}', "그날 밤이었지요.", "answered"),
+        ("그날 밤 그녀를 처음 봤어요.", "그날 밤 그녀를 처음 봤어요.", "answered"),  # JSON 없이 평문으로 답함
+        ('{"reply": "그날 밤 그녀를', "그날 밤 그녀를", "answered"),  # 끊긴 JSON 은 온 데까지 쓴다
+        ("{\n\n\t}", service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),  # 빈 객체를 답으로 보여 주지 않는다
+        ('{"interpretation": "해석만 있음"}', service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),
+        ('{"reply": "   "}', service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),
+        ("", service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),
+        ('{"status": "answered"', service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),  # reply 없이 끊김
+        ("[]", service.EMPTY_ANSWER_REPLY, "insufficient_evidence"),
+    ],
+)
+def test_parse_answer_never_shows_raw_json(raw, reply, status):
+    answer = service._parse_answer(raw)
+    assert answer["reply"] == reply
+    assert answer["status"] == status
+
+
+class EmptyJsonLlm(FakeLlm):
+    """답변 단계에서 Ollama 소형 모델처럼 빈 JSON 객체를 돌려준다."""
+
+    def complete(self, messages, json_mode=False, temperature=0.0):
+        self.calls.append(messages)
+        return "dreamer meets Nastenka" if not json_mode else "{\n\n\t}"
+
+    def stream(self, messages, json_mode=False, temperature=0.0):
+        self.calls.append(messages)
+        yield from ["{", "\n\n", "\t}"]
+
+
+def test_empty_json_answer_is_replaced_and_saved_as_insufficient(ctx):
+    client, _, _ = ctx
+    app.dependency_overrides[chat_router.get_llm] = lambda: EmptyJsonLlm()
+
+    data = ask(client, [1]).json()
+    assert data["reply"] == service.EMPTY_ANSWER_REPLY
+    assert data["status"] == "insufficient_evidence"
+    saved = client.get(f"/api/sessions/{data['sessionId']}/messages").json()["messages"][-1]
+    assert (saved["content"], saved["status"]) == (service.EMPTY_ANSWER_REPLY, "insufficient_evidence")
+
+    body = {"bookId": "white-nights", "characterId": "dreamer", "chapters": [1], "question": "결국 어떻게 되나요?"}
+    events = [
+        json.loads(line[len("data: "):])
+        for line in client.post("/api/chat/stream", json=body).text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert [event["type"] for event in events] == ["trace", "done"]  # "{" 같은 조각은 delta 로 나가지 않는다
+    done = events[-1]
+    assert (done["reply"], done["status"]) == (service.EMPTY_ANSWER_REPLY, "insufficient_evidence")
+    assert done["replies"][0]["reply"] == service.EMPTY_ANSWER_REPLY

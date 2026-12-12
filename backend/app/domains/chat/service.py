@@ -31,6 +31,8 @@ HISTORY_MESSAGES = 6
 PARAGRAPH_ID = re.compile(r"\[([A-Z]+(?:-REL)?-\d{2}-\d{3})\]")  # 관계 카드(WN-REL-03-001)도 근거 번호로 인정
 PARAGRAPH_LINE = re.compile(r"\[([A-Z]+-\d{2}-\d{3})\]\s*(.*)", re.DOTALL)
 STATUSES = {"answered", "insufficient_evidence", "out_of_scope"}
+# 모델이 빈 답이나 reply 없는 JSON 을 냈을 때 원문 대신 보여 줄 인물의 말
+EMPTY_ANSWER_REPLY = "지금은 그 이야기를 제대로 떠올리지 못했어요. 한 번만 다시 물어봐 주세요."
 # 스트리밍 중인 JSON 에서 reply 값의 시작과, 끝까지 온 이스케이프만 포함한 본문
 REPLY_START = re.compile(r'"reply"\s*:\s*"')
 REPLY_BODY = re.compile(r'(?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^u])*')
@@ -469,13 +471,26 @@ def _plain(text: str) -> str:
 
 
 def _parse_answer(raw: str) -> dict:
-    """모델 출력(JSON)을 reply·interpretation·status 로 푼다. JSON 이 아니면 원문을 답으로 쓴다."""
+    """모델 출력(JSON)을 reply·interpretation·status 로 푼다.
+
+    - JSON 이 아닌 평문이면 그 문장을 답으로 쓴다.
+    - JSON 이 끊겼으면 지금까지 온 reply 를 쓴다.
+    - 비었거나 reply 가 없는 JSON(예: "{}")이면 원문을 보여 주지 않고 다시 물어 달라는 답으로 바꾼다.
+    """
+    text = raw.strip()
     try:
-        data = json.loads(raw)
+        data = json.loads(text)
     except ValueError:
         data = None
-    if not isinstance(data, dict) or not isinstance(data.get("reply"), str) or not data["reply"].strip():
-        return {"reply": raw.strip(), "interpretation": "", "status": "answered"}
+    if isinstance(data, dict) and isinstance(data.get("reply"), str) and data["reply"].strip():
+        pass
+    elif data is None and text and not text.startswith(("{", "[")):
+        return {"reply": text, "interpretation": "", "status": "answered"}
+    else:
+        partial = _partial_reply(text).strip() if data is None else ""
+        if partial:
+            return {"reply": partial, "interpretation": "", "status": "answered"}
+        return {"reply": EMPTY_ANSWER_REPLY, "interpretation": "", "status": "insufficient_evidence"}
     interpretation = data.get("interpretation")
     status = data.get("status")
     return {
