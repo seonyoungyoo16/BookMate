@@ -39,3 +39,4 @@ flowchart LR
 | 2026-12-12 | Claude | - | 완료 | 협업 규칙(`AGENTS.md`)과 이 문서 추가, worktree 2개 생성 |
 | 2026-12-12 | Claude | - (main 확인용) | 완료 | Docker Compose 전체 실행 점검: 해커톤 키 만료(401)로 로컬 Ollama 연결로 실행. 색인·검색·답변·화면 흐름 확인, eval 근거 3/5·스포일러 노출 0. 발견한 결함 2건은 `fix/empty-json-reply`에서 수정 |
 | 2026-12-12 | Claude | `fix/empty-json-reply` | PR | ① 모델이 빈 JSON(`{}`)이나 reply 없는 JSON을 내면 원문 대신 다시 물어 달라는 답 + `insufficient_evidence`로 바꿈, 끊긴 JSON은 온 데까지 사용 ② 응답 길이 상한 `LLM_MAX_TOKENS`(기본 600) 추가로 소형 모델의 끝없는 생성 방지. `backend/` 테스트 18개 통과. `.env.example`에 변수 추가는 공유 파일이라 사용자 확인 필요 |
+| 2026-12-12 | Claude | `fix/startup-index-queue` | 완료(PR) | `autorag/server.ts`: 시작 색인을 대기 줄에 넣어 "새 책 색인"과 겹치지 않게 함. `autorag/server.test.ts`(가짜 검색 엔진) 통과, 실제 엔진으로는 미확인. 작업 폴더 `C:\workspace\BookMate-claude-index`(`BookMate-claude`에 커밋 전 변경이 있어 따로 만듦) |
