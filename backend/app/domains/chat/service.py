@@ -465,7 +465,7 @@ _COMMA_AFTER_ENDING = re.compile(r"(며|면서|지만|는데|고|어서|아서),
 
 
 def _plain(text: str) -> str:
-    return _COMMA_AFTER_ENDING.sub(r" ", text.strip())
+    return _COMMA_AFTER_ENDING.sub(r"\1 ", text.strip())
 
 
 def _parse_answer(raw: str) -> dict:
