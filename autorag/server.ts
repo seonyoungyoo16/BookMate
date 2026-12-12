@@ -91,7 +91,8 @@ let ready = false;
 let indexError = "";
 // 새 책 색인이 뒤에서 도는 중인지
 let indexing = false;
-agent
+/** Agent는 한 번에 색인이나 검색 하나만 처리하므로 줄 세운다. 시작 색인이 줄의 맨 앞이다. */
+let queue: Promise<unknown> = agent
 	.refresh(false)
 	.then(() => {
 		ready = true;
@@ -123,8 +124,6 @@ const chapterOf = (source: string | undefined): number | null => {
 	return match ? Number(match[1]) : null;
 };
 
-/** Agent는 한 번에 검색 하나만 처리하므로 요청을 줄 세운다. */
-let queue: Promise<unknown> = Promise.resolve();
 // 먼저 응답한 깊이 찾기가 뒤에서 마저 도는 작업. 다음 검색은 이것이 끝난 뒤 시작한다.
 let leftover: Promise<unknown> = Promise.resolve();
 
