@@ -68,7 +68,7 @@ SYSTEM_PROMPT = """당신은 도스토옙스키의 『{book_title}』 속 인물
 {{
   "reply": "인물의 목소리로 한 답",
   "interpretation": "한두 문장. 인물의 목소리가 아닌 AI의 해석임이 드러나게 쓴다. 없으면 빈 문자열",
-  "evidenceIds": ["답의 근거로 쓴 문단 번호, 예: WN-02-013"],
+  "evidenceIds": ["답의 근거로 쓴 문단 번호. 위 대목에 실제로 있는 번호만, 예: WN-02-013"],
   "status": "answered | insufficient_evidence | out_of_scope 중 하나"
 }}"""
 
@@ -193,7 +193,7 @@ def chat(db: Session, request: ChatRequest, books: list[dict], search: SearchPor
     try:
         for character in turn.speakers:
             raw = llm.complete(_speaker_messages(turn, character, answers), json_mode=True, temperature=0.7)
-            answers.append(_parse_answer(raw))
+            answers.append(_check_citations(_parse_answer(raw), turn.evidence))
     except ExternalServiceError as exc:
         db.rollback()
         raise UpstreamFailure(str(exc)) from exc
@@ -221,7 +221,7 @@ def chat_stream(
                 if len(reply) > len(sent):
                     yield {"type": "delta", "text": reply[len(sent):]}
                     sent = reply
-            answers.append(_parse_answer(raw))
+            answers.append(_check_citations(_parse_answer(raw), turn.evidence))
         turn.trace.append(_answer_step(llm, started))
         response, replies = _save(db, turn, answers)
     except (InvalidChatRequest, UpstreamFailure, ExternalServiceError) as exc:
@@ -368,7 +368,7 @@ def _save(db: Session, turn: Turn, answers: list[dict]) -> tuple[ChatResponse, l
     crud.add_message(db, turn.session.id, "user", turn.question)
     evidence = [item.model_dump(by_alias=True) for item in turn.evidence]
     for character, answer in zip(turn.speakers, answers):
-        # 테이블을 바꾸지 않으려고 말한 인물은 trace 맨 앞 speaker 단계로 남긴다.
+        # 테이블을 바꾸지 않으려고 말한 인물은 trace 맨 앞 speaker 단계로, 인용 확인은 맨 끝 cite 단계로 남긴다.
         speaker = {"step": "speaker", "characterId": character["id"], "name": character["name"]}
         crud.add_message(
             db,
@@ -377,16 +377,24 @@ def _save(db: Session, turn: Turn, answers: list[dict]) -> tuple[ChatResponse, l
             answer["reply"],
             interpretation=answer["interpretation"],
             evidence=evidence,
-            trace=[speaker, *turn.trace],
+            trace=[speaker, *turn.trace, answer["cite"]],
             status=answer["status"],
         )
     db.commit()
     replies = [
-        SpeakerReply(character_id=character["id"], name=character["name"], **answer)
+        SpeakerReply(character_id=character["id"], name=character["name"], **_fields(answer))
         for character, answer in zip(turn.speakers, answers)
     ]
-    response = ChatResponse(session_id=str(turn.session.id), evidence=turn.evidence, trace=turn.trace, **answers[0])
+    first = answers[0]
+    response = ChatResponse(
+        session_id=str(turn.session.id), evidence=turn.evidence, trace=[*turn.trace, first["cite"]], **_fields(first)
+    )
     return response, replies
+
+
+def _fields(answer: dict) -> dict:
+    """응답 스키마에 들어가는 답 항목만 고른다(cite 단계는 trace 로 따로 보낸다)."""
+    return {key: answer[key] for key in ("reply", "interpretation", "status", "cited_ids")}
 
 
 def _get_session(db: Session, session_id: str | None) -> ChatSession | None:
@@ -485,19 +493,64 @@ def _parse_answer(raw: str) -> dict:
     if isinstance(data, dict) and isinstance(data.get("reply"), str) and data["reply"].strip():
         pass
     elif data is None and text and not text.startswith(("{", "[")):
-        return {"reply": text, "interpretation": "", "status": "answered"}
+        return {"reply": text, "interpretation": "", "status": "answered", "cited": []}
     else:
         partial = _partial_reply(text).strip() if data is None else ""
         if partial:
-            return {"reply": partial, "interpretation": "", "status": "answered"}
-        return {"reply": EMPTY_ANSWER_REPLY, "interpretation": "", "status": "insufficient_evidence"}
+            return {"reply": partial, "interpretation": "", "status": "answered", "cited": []}
+        return {"reply": EMPTY_ANSWER_REPLY, "interpretation": "", "status": "insufficient_evidence", "cited": []}
     interpretation = data.get("interpretation")
     status = data.get("status")
+    cited = data.get("evidenceIds")
     return {
         "reply": data["reply"].strip(),
         "interpretation": _plain(interpretation) if isinstance(interpretation, str) else "",
         "status": status if status in STATUSES else "answered",
+        "cited": [item for item in cited if isinstance(item, str)] if isinstance(cited, list) else [],
     }
+
+
+def _check_citations(answer: dict, evidence: list[Evidence]) -> dict:
+    """모델이 낸 evidenceIds 를 이번에 실제로 찾은 근거의 문단 번호와 대조한다.
+
+    - 찾은 근거에 없는 번호(지어낸 번호, 고르지 않은 장의 번호)는 버린다.
+    - "answered" 인데 확인된 인용이 하나도 없으면 원문으로 확인할 수 없는 답이므로 "insufficient_evidence" 로 낮춘다.
+    - 결과는 cited_ids(확인된 번호)와 검색 기록에 붙일 cite 단계로 돌려준다.
+
+    Args:
+        answer: _parse_answer 결과(cited 에 모델이 낸 번호).
+        evidence: 이번 질문에서 찾아 모델에게 준 근거.
+
+    Returns:
+        reply·interpretation·status·cited_ids·cite 를 가진 답.
+    """
+    allowed = {pid for item in evidence for pid in (*item.paragraph_ids, *PARAGRAPH_ID.findall(item.excerpt))}
+    cited = list(dict.fromkeys(_normalize_id(item) for item in answer.get("cited", []) if _normalize_id(item)))
+    valid = [item for item in cited if item in allowed]
+    dropped = [item for item in cited if item not in allowed]
+    status = answer["status"]
+    parts = [f"모델이 낸 번호 {len(cited)}개 중 {len(valid)}개가 찾은 근거와 일치"]
+    if dropped:
+        parts.append(f"근거에 없는 번호 {len(dropped)}개 제외({', '.join(dropped[:3])})")
+    if status == "answered" and not valid:
+        status = "insufficient_evidence"
+        parts.append("확인된 인용이 없어 '근거 부족'으로 표시")
+    cite = {"step": "cite", "detail": ", ".join(parts)}
+    if valid:
+        cite["citedIds"] = valid
+    return {
+        "reply": answer["reply"],
+        "interpretation": answer["interpretation"],
+        "status": status,
+        "cited_ids": valid,
+        "cite": cite,
+    }
+
+
+def _normalize_id(value: str) -> str:
+    """"[wn-02-013]" 같은 표기를 "WN-02-013" 으로 맞춘다. 번호 꼴이 아니면 빈 문자열."""
+    text = value.strip().strip("[]").strip().upper()
+    return text if re.fullmatch(r"[A-Z]+(?:-REL)?-\d{2}-\d{3}", text) else ""
 
 
 def _partial_reply(text: str) -> str:

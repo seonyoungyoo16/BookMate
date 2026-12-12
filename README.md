@@ -46,11 +46,12 @@ flowchart LR
     A -->|근거 문단·단계 기록| F
     F --> W[인물 말투로 답하기]
     W --> P[600토큰에서 멈추고 빈 답이면 다시 물어 달라고 하기]
-    P --> DB[(대화 저장)]
-    P -->|답변·근거·검색 기록| D[답변 보여 주기]
+    P --> V[인용한 문단 번호를 찾은 근거와 대조하기]
+    V --> DB[(대화 저장)]
+    V -->|답변·근거·검색 기록| D[답변 보여 주기]
 
     classDef changed stroke-dasharray: 5 5
-    class P changed
+    class P,V changed
 ```
 
 ## 관계도 파악
