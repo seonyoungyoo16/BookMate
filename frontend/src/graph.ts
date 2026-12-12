@@ -101,7 +101,8 @@ export function graphUntil(bookId: string, readTo: number): GraphView | null {
       return {
         id: c.id,
         name: (names[names.length - 1] ?? c.names[0]).label,
-        nameEn: c.nameEn,
+        // 영문 이름은 실제 이름이라, 마지막 호칭(본명)이 나온 뒤에만 보여 준다.
+        nameEn: names.length === c.names.length ? c.nameEn : "",
         first: [c.first[0], c.first[1]] as Pos,
         color: PALETTE[raw.characters.indexOf(c) % PALETTE.length],
         relationCount: mine.length,

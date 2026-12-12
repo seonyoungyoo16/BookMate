@@ -20,7 +20,7 @@ const LOOKS: Record<string, BookLook> = {
     suggestions: [
       { question: "당신은 어떤 사람인가요?", hint: "인물의 성격을 물어볼 때" },
       { question: "페테르부르크가 왜 그렇게 쓸쓸했나요?", hint: "장면의 분위기가 궁금할 때" },
-      { question: "나스텐카를 처음 만났을 때 어떤 마음이었나요?", hint: "인물의 속마음이 궁금할 때" },
+      { question: "{nastenka}를 처음 만났을 때 어떤 마음이었나요?", hint: "인물의 속마음이 궁금할 때" },
       { question: "결국 두 사람은 어떻게 되나요?", hint: "결말이 궁금할 때" },
     ],
   },
@@ -48,6 +48,14 @@ const FALLBACK: BookLook = {
 
 export function bookLook(bookId: string): BookLook {
   return LOOKS[bookId] ?? FALLBACK;
+}
+
+/** 추천 질문. `{인물 id}` 자리에는 고른 장까지 독자가 아는 호칭이 들어간다. */
+export function suggestionsFor(bookId: string, nameOf: (personId: string) => string | undefined): Suggestion[] {
+  return bookLook(bookId).suggestions.map((s) => ({
+    ...s,
+    question: s.question.replace(/\{([\w-]+)\}/g, (_, id: string) => nameOf(id) ?? "그 인물"),
+  }));
 }
 
 /** 받침 유무에 따라 조사를 붙인다. 예: josa("몽상가", "이", "가") → "몽상가가" */
