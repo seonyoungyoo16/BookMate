@@ -39,3 +39,4 @@ flowchart LR
 | 2026-12-12 | Claude | - | 완료 | 협업 규칙(`AGENTS.md`)과 이 문서 추가, worktree 2개 생성 |
 | 2026-12-12 | Claude | - (main 확인용) | 진행 중 | Docker Compose 전체 실행 점검: 해커톤 키 만료(401)로 로컬 Ollama 연결로 재시도 (포트 8787·8010·5173 사용 중, 코드 변경 없음) |
 | 2026-12-12 | Claude | `fix/startup-index-queue` | 완료(PR) | `autorag/server.ts`: 시작 색인을 대기 줄에 넣어 "새 책 색인"과 겹치지 않게 함. `autorag/server.test.ts`(가짜 검색 엔진) 통과, 실제 엔진으로는 미확인. 작업 폴더 `C:\workspace\BookMate-claude-index`(`BookMate-claude`에 커밋 전 변경이 있어 따로 만듦) |
+| 2026-12-12 | Claude | `fix/interpretation-control-char` | 완료(PR) | AI 해석에서 `하고,` 같은 말의 어미가 제어 문자로 바뀌던 버그 수정(`service.py`), 테스트 5개 추가. `backend/` 테스트 9개 통과. 실행 중인 컨테이너에는 미반영 |
