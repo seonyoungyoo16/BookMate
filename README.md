@@ -19,6 +19,20 @@
 | 결과 3: 속도 | 빠른 검색은 검색 약 1초, 답 전체는 11~19초지만 첫 글자는 2~3초 안에 나온다(스트리밍). 깊이 찾기는 Agent 탐색을 25초로 끊어 답 전체 약 35~45초. |
 | 결과 4: 대화 상대 | 책 2권(『백야』 5장, 『지하로부터의 수기』 21장), 인물 11명. 관계도에서 여러 명을 고르면 단체 대화. 이름이 늦게 밝혀지는 인물은 그 장 전까지 호칭으로만 부른다(예: 1장의 "운하의 아가씨"). |
 
+## 해커톤 이후 바뀐 점 (2026-12-12)
+
+해커톤 Qwen 키가 만료되어 로컬 모델로 전체를 다시 실행하며 찾은 결함을 고쳤습니다. 모두 PR로 머지했습니다.
+
+| 영역 | 전 | 후 | PR |
+|---|---|---|---|
+| 답변 표시 | 모델이 빈 JSON(`{}`)을 내면 화면에 `{ }`가 답으로 보이고 "원문 근거 있음"으로 저장됨 | 인물의 말로 다시 물어 달라고 하고 "근거 부족"으로 표시. 끊긴 JSON은 온 데까지 표시 | [#3](https://github.com/seonyoungyoo16/BookMate/pull/3) |
+| 답변 길이 | 길이 제한이 없어 작은 모델이 같은 말을 반복하며 몇 분씩 생성 | `LLM_MAX_TOKENS`(기본 600)에서 멈춤 | [#3](https://github.com/seonyoungyoo16/BookMate/pull/3) |
+| AI 해석 문장 | 어미 뒤 쉼표를 지울 때 어미까지 사라지고 깨진 글자가 나옴 | 쉼표만 지움 | [#4](https://github.com/seonyoungyoo16/BookMate/pull/4) |
+| 이름 스포일러 | 첫째 밤만 골라도 추천 질문·관계도에 본명(`Nastenka`, `Liza`)이 보임 | 본명이 밝혀진 장부터 표시, 그 전에는 호칭만 표시 | [#6](https://github.com/seonyoungyoo16/BookMate/pull/6) |
+| 색인 | 서버 시작 색인 중 "새 책 색인"을 누르면 `another sync is in progress` 오류 | 시작 색인도 대기 줄에 넣어 차례로 실행 | [#2](https://github.com/seonyoungyoo16/BookMate/pull/2) |
+| README 화면 | 실행해야만 화면을 볼 수 있음 | 기능별 화면 8장 추가 | [#5](https://github.com/seonyoungyoo16/BookMate/pull/5) |
+| 작업 규칙 | 한 사람이 작업하는 전제 | Claude·Codex가 나눠 작업하는 규칙과 담당 표 추가 | [#1](https://github.com/seonyoungyoo16/BookMate/pull/1) |
+
 ## 화면
 
 2026-12-12에 로컬 모델 `qwen3:4b-instruct`로 실행해 찍은 화면입니다. 아래 '사용 모델과 용도'의 해커톤 구성과 다르며, 답변 문장에는 원문에 없는 묘사가 섞여 있습니다. 그림을 누르면 원본 크기(1920x1080)로 열립니다.
@@ -78,6 +92,24 @@ flowchart LR
 | `qwen3.8-flash` (환경변수 `AGENT_MODEL`) | AutoRAG Agent가 반복 검색, 질문 나누기, 근거 판단을 할 때 쓰는 모델 |
 | `text-embedding-v4` (Qwen 임베딩 모델: 글을 숫자로 바꿔 뜻이 비슷한 문단을 찾게 함) | AutoRAG가 장별 원문을 색인(검색용 목록 만들기)할 때 사용 |
 
+### 키 없이 로컬 모델로 실행
+
+OpenAI 호환 주소만 바꾸면 되므로 [Ollama](https://ollama.com)로도 실행됩니다. 2026-12-12에 아래 값으로 전체 흐름을 확인했습니다.
+
+| 환경변수 | 값 |
+|---|---|
+| `OPENAI_API_KEY` | 아무 문자열 (예: `ollama`) |
+| `OPENAI_BASE_URL` | `http://host.docker.internal:11434/v1` |
+| `CHAT_MODEL`, `AGENT_MODEL` | `qwen3:4b-instruct-2507-q4_K_M` |
+| `EMBEDDING_MODEL` | `qwen3-embedding:0.6b` (1024차원) |
+
+| 알아 둘 점 | 내용 |
+|---|---|
+| 정확도 | 4B 모델은 근거 문단을 잘못 읽고 지어내는 답이 섞임. 시연·평가에는 해커톤 모델 권장 |
+| 깊이 찾기 | 작은 모델로는 Agent가 25초 안에 근거를 찾지 못하고 빠른 검색으로 넘어감. `DEEP_TIMEOUT_MS`를 줄이면 기다림이 줄어듦 |
+| 첫 색인 | 장 묶음마다 원문을 복사해 색인하므로 파일 622개를 임베딩함. 로컬 GPU에서 약 1시간 |
+| GPU | `ollama ps`의 `PROCESSOR`가 `100% CPU`이면 답변이 수십 초 걸림 |
+
 ## AutoRAG Agent 사용 위치
 
 AutoRAG(`@autorag/librarian` 2.x)를 서비스 실행 중에 질문마다 호출합니다.
@@ -113,6 +145,19 @@ python eval/run.py          # 점검 질문 실행 (eval/questions.json: 사실 
 # 첫 실행은 검색 엔진 내려받기와 색인 때문에 몇 분 걸린다. 화면의 "색인 준비됨"을 확인한 뒤 질문한다.
 ```
 
+| 설정 (`.env`) | 기본값 | 하는 일 |
+|---|---|---|
+| `LLM_MAX_TOKENS` | `600` | 한 번의 모델 응답 길이 상한(토큰). `0`이면 제한 없음 |
+| `DEEP_TIMEOUT_MS` | `25000` | 깊이 찾기 Agent 탐색 제한 시간. 넘으면 빠른 검색으로 넘어감 |
+| `LLM_EXTRA_BODY` | 없음 | 모델 호출에 덧붙일 JSON. Qwen은 `{"enable_thinking": false}`로 빨라짐 |
+
+| 테스트 | 명령 (저장소 루트) | 검색·모델 |
+|---|---|---|
+| 백엔드 | `cd backend; pip install -r requirements-dev.txt; pytest` | 가짜 |
+| 화면 | `cd frontend; npm test` | 사용 안 함 |
+| 검색 서비스 | `autorag/server.test.ts` 맨 위 주석의 `docker run` 명령 | 가짜 검색 엔진 |
+| 전체 점검 | `python eval/run.py` (서비스 실행 중) | 실제 |
+
 ## 점검 결과
 
 2026-12-10 측정. 답변 모델 `qwen3.8-max`, 빠른 검색, `python eval/run.py` 실행 결과입니다.
@@ -123,6 +168,14 @@ python eval/run.py          # 점검 질문 실행 (eval/questions.json: 사실 
 | 스포일러 질문 5개: 고르지 않은 장의 내용이 답에 나오는가 | 노출 0건 | 0건 (금지어 표시 1건은 "고백하지 못했습니다"라는 올바른 답이라 사람이 확인해 제외) |
 | 빠른 검색 응답 시간 | 참고용 | 답 전체 11 ~ 19초, 검색만은 약 1초 |
 | 깊이 찾기 응답 시간 (질문 2개) | 참고용 | 검색 60 ~ 92초 (Agent의 첫 답에서 멈춤. 재검증까지 하면 106 ~ 177초) |
+
+2026-12-12 측정. 로컬 모델 `qwen3:4b-instruct-2507`(Ollama, CPU 실행), 빠른 검색, 같은 질문 10개입니다.
+
+| 항목 | 결과 |
+|---|---|
+| 사실 질문 5개: 기대한 문단을 근거로 찾았는가 | 3 / 5 |
+| 스포일러 질문 5개: 금지어 노출 | 0건 (사람이 답을 읽어 확인) |
+| 답 전체 시간 | 4 ~ 61초 |
 
 한계: 질문 10개의 작은 점검입니다. 금지어 검사는 단어 일치 방식이라 오탐과 누락이 있어 사람이 답을 읽어 확인했습니다. `qwen3.8-flash`로 바꾸면 답 전체가 6 ~ 9초로 빨라집니다.
 
@@ -135,6 +188,30 @@ python eval/run.py          # 점검 질문 실행 (eval/questions.json: 사실 
 | [docs/PLAN.md](docs/PLAN.md) | 일정, 범위, 결정 사항, 제출 체크리스트 |
 | [docs/PRD.md](docs/PRD.md) | 문제, 대상, 기능, 성공 기준 |
 | [docs/RFP.md](docs/RFP.md) | 기술·데이터 요구사항, API 명세 |
+| [AGENTS.md](AGENTS.md) | 작업 규칙, 여러 AI가 동시에 작업할 때의 규칙 |
+| [docs/COLLAB.md](docs/COLLAB.md) | 영역별 담당과 작업 기록 |
+
+## 작업 공정
+
+해커톤 이후에는 사람이 방향을 정하고 Claude와 Codex가 나눠 작업합니다. 자세한 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
+
+| 단계 | 하는 일 | 확인 기준 |
+|---|---|---|
+| 1. 문제 확인 | 실제로 실행해 증상을 재현하고 원인 파일을 찾음 | 재현 방법이 PR 본문에 있음 |
+| 2. 작업 시작 | AI마다 자기 worktree에서 최신 `origin/main` 기준 브랜치(`fix/`, `feat/`, `docs/`)를 만들고 `docs/COLLAB.md`에 한 줄 기록 | 다른 AI 담당 파일을 건드리지 않음 |
+| 3. 구현과 테스트 | 수정 전 코드에서 실패하는 테스트를 먼저 확인하고, 고친 뒤 관련 테스트를 모두 실행 | 단위 테스트 통과, 실제 화면이나 API로 확인 |
+| 4. 올리기 전 점검 | 변경 파일에 API 키·토큰·개인정보가 없는지 확인. `.env`는 커밋하지 않음 | 점검 결과 이상 없음 |
+| 5. PR | `origin/main`으로 맞춘 뒤 테스트를 다시 돌리고 PR 작성. 확인한 것과 확인하지 못한 것을 나눠 적음 | 병합 가능 상태 |
+| 6. 머지와 반영 | 사람이 squash 머지. 실행 중인 화면에는 `docker compose up -d --build`로 반영 | 머지 후 화면에서 다시 확인 |
+
+| 영역 | 경로 | 담당 |
+|---|---|---|
+| 백엔드 API | `backend/` | Claude |
+| 검색 | `autorag/` | Claude |
+| 평가 | `eval/` | Claude |
+| 화면 | `frontend/` | Codex |
+| 데이터 | `corpus/` | 사용자 확인 후 |
+| 공유 설정 | `docker-compose.yml`, `.env.example`, `AGENTS.md` | 사용자 확인 후 |
 
 ## 변경 이력
 
@@ -148,3 +225,9 @@ python eval/run.py          # 점검 질문 실행 (eval/questions.json: 사실 
 | 2026-12-10 | 단체 대화, 『지하로부터의 수기』 관계도·관계 카드, 검색 로그에 Qwen 호출 표시, 이름 스포일러 방지, 화면 문구 정리 | 심사 항목(완성도와 시연, Qwen 호출 장면) | 전체 |
 | 2026-12-10 | 답변 모델을 `qwen3.8-max`로 변경, 깊이 찾기를 첫 답에서 멈추게 함, 새 화면 디자인·인물 관계도 합침 | 답변 품질과 속도 | 전체 |
 | 2026-12-12 | 기능별 화면 8장 추가 | 실행 없이 화면을 볼 수 있게 | README, docs |
+| 2026-12-12 | 여러 AI 동시 작업 규칙과 담당 표 추가 | Claude·Codex 병행 작업 | AGENTS.md, docs |
+| 2026-12-12 | 시작 색인과 새 책 색인이 겹치지 않게 대기 줄에 넣음 | 색인 잠금 오류 | autorag |
+| 2026-12-12 | 빈 JSON 답변 표시와 끝없는 생성 막기, `LLM_MAX_TOKENS` 추가 | 로컬 소형 모델 실행 중 발견 | backend |
+| 2026-12-12 | AI 해석에서 어미가 사라지던 문제 수정 | 깨진 글자 표시 | backend |
+| 2026-12-12 | 이름이 밝혀지기 전 장에서 본명이 보이던 문제 수정 | 이름 스포일러 | frontend, corpus |
+| 2026-12-12 | 바뀐 기능, 로컬 모델 실행, 테스트 방법, 작업 공정 정리 | 해커톤 이후 변경 공유 | README |
