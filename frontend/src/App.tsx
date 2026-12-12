@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchBooks, sendChatStream } from "./api";
-import { bookLook, josa } from "./content";
+import { bookLook, josa, suggestionsFor } from "./content";
 import type { Book, Character, ChatResponse, SourceTarget, ThreadItem } from "./types";
 import Sidebar from "./components/Sidebar";
 import LibraryPanel from "./components/LibraryPanel";
@@ -426,7 +426,7 @@ export default function App() {
             activeReplyId={activeReplyId}
             focusedEvidence={focusedEvidence}
             intro={book ? { title: "", body: "" } : null}
-            suggestions={noSelection ? [] : look.suggestions}
+            suggestions={noSelection || !book ? [] : suggestionsFor(book.id, (id) => graph?.byId[id]?.name)}
             onAsk={(q) => void ask(q)}
             onShowEvidence={showEvidence}
           />

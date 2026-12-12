@@ -18,4 +18,4 @@
 
 [NU-REL-16-009] (Underground Man -> driver) punches the driver and orders him to drive on. Evidence: NU-16-019, NU-16-020, NU-16-021.
 
-[NU-REL-16-010] (Underground Man -> Liza) arrives at the empty drawing-room and sees a grave young girl, glad she will find him repulsive. Evidence: NU-16-023, NU-16-025, NU-16-026.
+[NU-REL-16-010] (Underground Man -> Young Woman) arrives at the empty drawing-room and sees a grave young girl, glad she will find him repulsive. Evidence: NU-16-023, NU-16-025, NU-16-026.

@@ -259,9 +259,11 @@ function PersonCard({
           </span>
         </span>
       </button>
-      <p className="person-en" lang="en">
-        {person.nameEn}
-      </p>
+      {person.nameEn && (
+        <p className="person-en" lang="en">
+          {person.nameEn}
+        </p>
+      )}
       <p className="person-chips">
         <span>
           관계 <b>{person.relationCount}</b>개
