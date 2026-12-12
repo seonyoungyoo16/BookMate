@@ -8,12 +8,15 @@ from app.domains.chat.ports import ExternalServiceError
 
 
 class OpenAiLlm:
-    def __init__(self, api_key: str, base_url: str, model: str, extra_body: str = ""):
+    def __init__(self, api_key: str, base_url: str, model: str, extra_body: str = "", max_tokens: int = 0):
         # base_url 이 비면 SDK 기본 주소를 쓴다. Qwen 전환은 환경변수만 바꾸면 된다.
         self._client = OpenAI(api_key=api_key, base_url=base_url or None, timeout=120.0)
         self._model = model
         self.model = model  # 검색 로그에 어떤 Qwen 모델을 불렀는지 남기려고 공개한다
         self._extra = {"extra_body": json.loads(extra_body)} if extra_body else {}
+        # 응답 길이 상한. 끝에서 잘린 JSON 은 service._parse_answer 가 온 데까지 살린다.
+        if max_tokens > 0:
+            self._extra["max_tokens"] = max_tokens
 
     def complete(self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0) -> str:
         kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
