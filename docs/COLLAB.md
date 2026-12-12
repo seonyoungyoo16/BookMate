@@ -46,4 +46,4 @@ flowchart LR
 | 2026-12-12 | Claude | `fix/readme-spoiler-screenshot` | 완료(PR) | `05-spoiler.png`의 질문에 남아 있던 본명을 없애려고 호칭("그 아가씨")으로 물어 다시 캡처. 그림만 변경 |
 | 2026-12-12 | Claude | `docs/readme-update` | PR | README에 해커톤 이후 바뀐 기능(#1~#6), 로컬 모델 실행, 설정·테스트 방법, 작업 공정 추가 |
 | 2026-12-12 | Claude | `docs/presentation-link` | PR | README 맨 위에 발표 영상 링크 추가. 사용자 요청으로 README를 한 줄 요약·화면·질문 흐름(바뀐 점 표시)·관계도 플로우차트·모델과 Agent·AutoRAG 사용 위치/이유/한계 순으로 재구성, 나머지는 접기로 이동 |
-| 2026-12-12 | Claude | `docs/summary-tagline` | PR | README 한 줄 요약을 포부가 드러나는 문장으로 변경(사용자 요청) |
+| 2026-12-12 | Claude | `docs/summary-tagline` | PR | README 한 줄 요약을 포부가 드러나는 문장으로 변경, 플로우차트 노드를 하는 일로 바꾸고 흐름도 아래 표와 '더 보기' 제거(사용자 요청) |
