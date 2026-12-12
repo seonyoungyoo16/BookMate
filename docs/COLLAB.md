@@ -1,0 +1,40 @@
+# AI 협업 현황
+
+## 구조
+
+```mermaid
+flowchart LR
+  main["BookMate (main)<br/>합치기·확인"]
+  claude["BookMate-claude<br/>Claude 작업 브랜치"]
+  codex["BookMate-codex<br/>Codex 작업 브랜치"]
+  claude -- PR --> main
+  codex -- PR --> main
+  main -- rebase --> claude
+  main -- rebase --> codex
+```
+
+## 담당
+
+| 영역 | 경로 | 담당 |
+|---|---|---|
+| 백엔드 API | `backend/` | Claude |
+| 검색 | `autorag/` | Claude |
+| 평가 | `eval/` | Claude |
+| 프런트엔드 | `frontend/` | Codex |
+| 데이터 | `corpus/`, `corpus-extra/` | 사용자 확인 후 |
+| 공유 설정 | `docker-compose.yml`, `.env.example`, `AGENTS.md` | 사용자 확인 후 |
+| 문서 | `docs/`, `README.md` | 각자 담당 영역 부분만 |
+
+## 맞물리는 지점
+
+| 항목 | 기준 | 바꿀 때 |
+|---|---|---|
+| 백엔드 API 응답 형태 | `backend/app`의 스키마 | Claude가 먼저 바꾸고 기록에 남긴 뒤 Codex가 맞춘다 |
+| 프런트 API 주소 | `VITE_API_URL` | 공유 설정 규칙을 따른다 |
+
+## 작업 기록
+
+| 날짜 | AI | 브랜치 | 상태 | 내용 |
+|---|---|---|---|---|
+| 2026-12-12 | Claude | - | 완료 | 협업 규칙(`AGENTS.md`)과 이 문서 추가, worktree 2개 생성 |
+| 2026-12-12 | Claude | - (main 확인용) | 진행 중 | Docker Compose 전체 실행 점검: 해커톤 키 만료(401)로 로컬 Ollama 연결로 재시도 (포트 8787·8010·5173 사용 중, 코드 변경 없음) |
