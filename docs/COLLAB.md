@@ -45,3 +45,4 @@ flowchart LR
 | 2026-12-12 | Claude | `fix/hidden-name-on-screen` | 완료(PR) | 이름이 밝혀지기 전 장의 `Nastenka`·`Liza` 노출 수정(추천 질문, 관계도 영문 이름, `ch16/relations.md`), README 화면 2장 재캡처. 사용자 승인으로 담당 밖 `frontend/`·`corpus/` 수정. `npm test`(새로 추가) 3개·`backend/` 9개 통과. 실행 중인 컨테이너에는 미반영(반영하려면 색인 갱신 필요) |
 | 2026-12-12 | Claude | `fix/readme-spoiler-screenshot` | 완료(PR) | `05-spoiler.png`의 질문에 남아 있던 본명을 없애려고 호칭("그 아가씨")으로 물어 다시 캡처. 그림만 변경 |
 | 2026-12-12 | Claude | `docs/readme-update` | PR | README에 해커톤 이후 바뀐 기능(#1~#6), 로컬 모델 실행, 설정·테스트 방법, 작업 공정 추가 |
+| 2026-12-12 | Claude | `docs/presentation-link` | PR | README 맨 위에 발표 영상 링크 추가 |

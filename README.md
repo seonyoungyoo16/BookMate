@@ -2,6 +2,8 @@
 
 > Build with Qwen: AutoRAG Hackathon 2026 · 자유 아이디어 트랙 · 팀 꿀배
 
+**발표 영상:** [YouTube에서 보기](https://youtu.be/J6fAiCgEBt0)
+
 **3줄 요약**
 
 1. 내가 고른 장(읽은 범위)만 아는 책 속 인물과 대화하는 독서 동반자입니다. 오늘 작품은 도스토옙스키 『백야』, 인물은 몽상가입니다.
