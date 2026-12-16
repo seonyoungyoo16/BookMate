@@ -41,6 +41,7 @@ class ChatResponse(CamelModel):
     evidence: list[Evidence]
     trace: list[dict]
     status: str
+    cited_ids: list[str] = []  # 모델이 인용한 문단 번호 중 실제로 찾은 근거와 일치한 것
 
 
 class SpeakerReply(CamelModel):
@@ -49,6 +50,7 @@ class SpeakerReply(CamelModel):
     reply: str
     interpretation: str
     status: str
+    cited_ids: list[str] = []
 
 
 class Paragraph(CamelModel):

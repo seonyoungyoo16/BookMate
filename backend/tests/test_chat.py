@@ -94,10 +94,11 @@ def test_chat_filters_evidence_and_persists_two_messages(ctx):
     assert response.status_code == 200
     data = response.json()
 
-    assert set(data) == {"sessionId", "reply", "interpretation", "evidence", "trace", "status"}
+    assert set(data) == {"sessionId", "reply", "interpretation", "evidence", "trace", "status", "citedIds"}
     assert data["status"] == "answered"
+    assert data["citedIds"] == ["WN-01-004"]
     assert search.calls == [("dreamer meets Nastenka", "white-nights", [1, 2])]
-    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "retrieve", "answer"]
+    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "retrieve", "answer", "cite"]
     assert data["trace"][1] == {"step": "query", "detail": "영어 검색어: dreamer meets Nastenka"}
 
     assert [item["chapter"] for item in data["evidence"]] == [1]  # 3장·장 없음은 걸러진다
@@ -198,3 +199,98 @@ def test_empty_json_answer_is_replaced_and_saved_as_insufficient(ctx):
     done = events[-1]
     assert (done["reply"], done["status"]) == (service.EMPTY_ANSWER_REPLY, "insufficient_evidence")
     assert done["replies"][0]["reply"] == service.EMPTY_ANSWER_REPLY
+
+
+def _evidence(*excerpts):
+    return [
+        service.Evidence(chapter=1, chapter_title="첫째 밤", excerpt=text, paragraph_ids=service._paragraph_ids(text))
+        for text in excerpts
+    ]
+
+
+@pytest.mark.parametrize(
+    ("status", "cited", "expected_status", "expected_ids"),
+    [
+        ("answered", ["WN-01-004"], "answered", ["WN-01-004"]),
+        ("answered", ["[wn-01-004]", "WN-01-004"], "answered", ["WN-01-004"]),  # 표기를 맞추고 중복은 하나로
+        ("answered", ["WN-01-004", "WN-03-001", "WN-99-999"], "answered", ["WN-01-004"]),  # 찾지 않은 번호는 버린다
+        ("answered", ["WN-03-001"], "insufficient_evidence", []),  # 확인된 인용이 없으면 근거 부족
+        ("answered", [], "insufficient_evidence", []),
+        ("answered", ["문단 4", ""], "insufficient_evidence", []),  # 번호 꼴이 아니면 버린다
+        ("answered", ["WN-REL-01-002"], "answered", ["WN-REL-01-002"]),  # 관계 카드 번호도 찾은 근거면 인정
+        ("out_of_scope", [], "out_of_scope", []),  # 모른다는 답은 인용이 없어도 그대로
+        ("insufficient_evidence", ["WN-01-004"], "insufficient_evidence", ["WN-01-004"]),
+    ],
+)
+def test_check_citations_keeps_only_ids_from_found_evidence(status, cited, expected_status, expected_ids):
+    evidence = _evidence(
+        "[WN-01-004] I met her.",
+        "[WN-REL-01-002] (Dreamer -> old man) exchanges warm interest. Evidence: WN-01-001.",
+    )
+    answer = service._check_citations({"reply": "답", "interpretation": "", "status": status, "cited": cited}, evidence)
+    assert (answer["status"], answer["cited_ids"]) == (expected_status, expected_ids)
+    assert answer["cite"]["step"] == "cite"
+
+
+def test_check_citations_without_evidence_marks_answer_unverified():
+    answer = service._check_citations({"reply": "답", "interpretation": "", "status": "answered", "cited": ["WN-01-004"]}, [])
+    assert answer["status"] == "insufficient_evidence"
+    assert answer["cited_ids"] == []
+    assert "근거에 없는 번호 1개 제외" in answer["cite"]["detail"]
+
+
+class CitingLlm(FakeLlm):
+    """찾은 근거 번호 하나, 고르지 않은 3장 번호 하나, 지어낸 번호 하나를 함께 인용한다."""
+
+    def __init__(self, cited):
+        super().__init__()
+        self.cited = cited
+
+    def _answer(self):
+        return json.dumps({"reply": "그날 밤 그녀를 만났지요.", "interpretation": "", "evidenceIds": self.cited, "status": "answered"})
+
+    def complete(self, messages, json_mode=False, temperature=0.0):
+        self.calls.append(messages)
+        return "dreamer meets Nastenka" if not json_mode else self._answer()
+
+    def stream(self, messages, json_mode=False, temperature=0.0):
+        self.calls.append(messages)
+        yield self._answer()
+
+
+def test_chat_drops_citations_outside_found_evidence_and_saves_cite_step(ctx):
+    client, _, _ = ctx
+    app.dependency_overrides[chat_router.get_llm] = lambda: CitingLlm(["WN-01-004", "WN-03-001", "WN-99-999"])
+
+    data = ask(client, [1, 2]).json()
+    assert data["status"] == "answered"
+    assert data["citedIds"] == ["WN-01-004"]
+    cite = data["trace"][-1]
+    assert cite["step"] == "cite"
+    assert cite["citedIds"] == ["WN-01-004"]
+    assert "근거에 없는 번호 2개 제외" in cite["detail"]
+    saved = client.get(f"/api/sessions/{data['sessionId']}/messages").json()["messages"][-1]
+    assert saved["trace"][-1] == cite
+    assert saved["status"] == "answered"
+
+    body = {"bookId": "white-nights", "characterId": "dreamer", "chapters": [1], "question": "그녀를 어떻게 만났나요?"}
+    events = [
+        json.loads(line[len("data: "):])
+        for line in client.post("/api/chat/stream", json=body).text.splitlines()
+        if line.startswith("data: ")
+    ]
+    done = events[-1]
+    assert done["type"] == "done"
+    assert done["citedIds"] == ["WN-01-004"]
+    assert done["replies"][0]["citedIds"] == ["WN-01-004"]
+
+
+def test_chat_answer_without_verified_citation_is_saved_as_insufficient(ctx):
+    client, _, _ = ctx
+    app.dependency_overrides[chat_router.get_llm] = lambda: CitingLlm(["WN-03-001"])  # 고르지 않은 장 번호만 인용
+
+    data = ask(client, [1, 2]).json()
+    assert data["status"] == "insufficient_evidence"
+    assert data["citedIds"] == []
+    saved = client.get(f"/api/sessions/{data['sessionId']}/messages").json()["messages"][-1]
+    assert saved["status"] == "insufficient_evidence"
