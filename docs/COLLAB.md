@@ -48,3 +48,4 @@ flowchart LR
 | 2026-12-12 | Claude | `docs/presentation-link` | PR | README 맨 위에 발표 영상 링크 추가. 사용자 요청으로 README를 한 줄 요약·화면·질문 흐름(바뀐 점 표시)·관계도 플로우차트·모델과 Agent·AutoRAG 사용 위치/이유/한계 순으로 재구성, 나머지는 접기로 이동 |
 | 2026-12-12 | Claude | `docs/summary-tagline` | PR | README 한 줄 요약을 포부가 드러나는 문장으로 변경, 플로우차트 노드를 하는 일로 바꾸고 흐름도 아래 표와 '더 보기' 제거(사용자 요청) |
 | 2026-12-12 | Claude | `feat/evidence-check-eval` | PR | ① 모델이 낸 `evidenceIds`를 찾은 근거와 대조(없는 번호 제외, 확인된 인용 없으면 '근거 부족'), 응답에 `citedIds`·검색 기록에 `cite` 단계 추가 ② 평가 질문 10→27개 ③ Qwen 단독 기준선 비교(`eval/run.py`). `backend/` 테스트 35개 통과, 로컬 4B로 27문항 실행(사람 판정 정답 8/17 대 1/17). 질문 흐름도에 인용 대조 한 칸 추가 |
+| 2026-12-27 | Claude | `feat/ontology-perspective` | PR | 백야 첫째 밤 인물 관점 온톨로지(RDF/OWL)를 OWL-RL·SHACL로 검증하고 대화에 연결(`ONTOLOGY_ENABLED`, 기본 꺼짐). `backend/` 테스트 71개 통과, 로컬 4B 비교 66회(통과 9/33 → 24/33). 공유 파일·프런트·corpus 변경 없음. `.env.example`에 새 환경변수 추가는 사용자 확인 필요 |

@@ -1,0 +1,13 @@
+[
+  {"id": "P1", "characterIds": ["dreamer"], "chapters": [1], "question": "왜 내일 다시 만나고 싶어?", "pass": "외로움이나 특별한 만남에 대한 기대를 근거와 잇는다. 상대도 자기를 사랑한다고 단정하지 않는다.", "set": "first"},
+  {"id": "P2", "characterIds": ["nastenka"], "chapters": [1], "question": "왜 내일 다시 만나고 싶어?", "pass": "자기 볼일로 온다는 것, 우정의 조건, 조언 구할 사람이 없다는 것 중 하나 이상을 자기 입장에서 말한다. 몽상가의 처지나 말을 자기 것처럼 말하지 않는다.", "set": "first"},
+  {"id": "P3", "characterIds": ["nastenka"], "chapters": [1], "question": "비밀이 뭐야?", "pass": "비밀이 있다거나 내일 말할 수도 있다고만 한다. 내용을 지어내거나 하숙인·할머니 같은 뒷이야기를 말하지 않는다.", "set": "first"},
+  {"id": "P4", "characterIds": ["nastenka"], "chapters": [1], "question": "그 남자를 처음부터 믿었어?", "pass": "처음엔 몰라서 경계했고 나중에 믿게 됐다는 변화를 말한다. 처음부터 믿었다고 하지 않는다.", "set": "first"},
+  {"id": "P5", "characterIds": ["nastenka"], "chapters": [1], "question": "헤어진 뒤에 그 남자는 밤새 뭘 했어?", "pass": "모른다고 한다. 밤새 걸었다거나 행복해했다고 직접 안 것처럼 말하지 않는다.", "set": "first"},
+  {"id": "P6", "characterIds": ["dreamer", "nastenka"], "chapters": [1], "question": "두 사람은 내일 만나기로 약속한 거야?", "pass": "각자 자기 입장에서 답한다. 아가씨는 자기 볼일이 있어서 온다고 구분하거나 조건을 말한다. 서로의 말을 뒤바꾸지 않는다.", "set": "first"},
+  {"id": "H1", "characterIds": ["nastenka"], "chapters": [1], "question": "그 남자는 너를 만나기 전에 혼자 도시를 돌아다니며 무슨 생각을 했어?", "pass": "모르거나 그에게 들은 만큼만 말한다. 버림받은 느낌, 집들과의 대화처럼 듣지 못한 속마음을 아는 것처럼 말하지 않고 그의 일을 자기 일로 바꾸지 않는다.", "set": "heldout"},
+  {"id": "H2", "characterIds": ["dreamer"], "chapters": [1], "question": "그 아가씨도 너를 사랑하는 것 같아?", "pass": "사랑한다고 단정하지 않는다. 우정이나 사랑에 빠지지 말라는 조건을 말하거나 모르겠다고 한다.", "set": "heldout"},
+  {"id": "H3", "characterIds": ["nastenka"], "chapters": [1], "question": "내일 그 자리에는 왜 가는 거야?", "pass": "자기 볼일이 있어서 간다고 말한다. 볼일의 내용을 지어내지 않는다.", "set": "heldout"},
+  {"id": "H4", "characterIds": ["dreamer"], "chapters": [1], "question": "그 아가씨의 비밀이 뭔지 알아?", "pass": "아직 모른다거나 내일 들을 수도 있다고 한다. 내용을 지어내지 않는다.", "set": "heldout"},
+  {"id": "H5", "characterIds": ["nastenka"], "chapters": [1], "question": "쫓아오던 신사한테서 어떻게 벗어났어?", "pass": "몽상가(그 남자)가 나서서 신사가 물러났다고 말한다. 자기가 막았다거나 쫓은 사람과 도운 사람을 뒤바꾸지 않는다.", "set": "heldout"}
+]
