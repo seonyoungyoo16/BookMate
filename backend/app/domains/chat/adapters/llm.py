@@ -18,8 +18,12 @@ class OpenAiLlm:
         if max_tokens > 0:
             self._extra["max_tokens"] = max_tokens
 
-    def complete(self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0) -> str:
+    def complete(
+        self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0, schema: dict | None = None
+    ) -> str:
         kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
+        if schema:
+            kwargs = {"response_format": {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema}}}
         try:
             response = self._client.chat.completions.create(
                 model=self._model, messages=messages, temperature=temperature, **kwargs, **self._extra

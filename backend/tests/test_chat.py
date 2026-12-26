@@ -45,7 +45,7 @@ class FakeLlm:
     def __init__(self):
         self.calls = []
 
-    def complete(self, messages, json_mode=False, temperature=0.0):
+    def complete(self, messages, json_mode=False, temperature=0.0, schema=None):
         self.calls.append(messages)
         if not json_mode:
             return "dreamer meets Nastenka"
@@ -125,8 +125,8 @@ def test_session_is_kept_for_same_chapters_and_replaced_when_they_change(ctx):
     assert changed != first
     assert unknown not in (first, changed)
     assert len(client.get(f"/api/sessions/{first}/messages").json()["messages"]) == 4
-    # 두 번째 질문에는 앞선 대화 2개가 기록으로 들어간다: system + 2 + 질문
-    assert len(llm.calls[3]) == 4
+    # 이어진 질문에만 앞선 대화가 들어가고, 장을 바꾸면 새로 시작한다 (질문마다 검색어·답변 두 번 호출)
+    assert ["[지금까지 나눈 말]" in llm.calls[i][-1]["content"] for i in (1, 3, 5, 7)] == [False, True, False, False]
 
 
 def test_chapter_text_is_served_only_for_selected_chapters(ctx, tmp_path, monkeypatch):
@@ -170,7 +170,7 @@ def test_parse_answer_never_shows_raw_json(raw, reply, status):
 class EmptyJsonLlm(FakeLlm):
     """답변 단계에서 Ollama 소형 모델처럼 빈 JSON 객체를 돌려준다."""
 
-    def complete(self, messages, json_mode=False, temperature=0.0):
+    def complete(self, messages, json_mode=False, temperature=0.0, schema=None):
         self.calls.append(messages)
         return "dreamer meets Nastenka" if not json_mode else "{\n\n\t}"
 
@@ -199,6 +199,52 @@ def test_empty_json_answer_is_replaced_and_saved_as_insufficient(ctx):
     done = events[-1]
     assert (done["reply"], done["status"]) == (service.EMPTY_ANSWER_REPLY, "insufficient_evidence")
     assert done["replies"][0]["reply"] == service.EMPTY_ANSWER_REPLY
+
+
+class SecondTryLlm(EmptyJsonLlm):
+    """처음에는 빈 JSON 을 내고, reply 를 강제해 다시 부르면 답한다."""
+
+    def __init__(self, fail=False):
+        super().__init__()
+        self.fail, self.schemas = fail, []
+
+    def complete(self, messages, json_mode=False, temperature=0.0, schema=None):
+        if schema is None:
+            return super().complete(messages, json_mode, temperature)
+        self.schemas.append(schema)
+        if self.fail:
+            raise ExternalServiceError("스키마를 받지 않는 서버")
+        return '{"reply": "나는 잘 모르겠어요.", "status": "insufficient_evidence"}'
+
+
+def _stream_events(client):
+    body = {"bookId": "white-nights", "characterId": "dreamer", "chapters": [1], "question": "나를 어떻게 생각해요?"}
+    lines = client.post("/api/chat/stream", json=body).text.splitlines()
+    return [json.loads(line[len("data: "):]) for line in lines if line.startswith("data: ")]
+
+
+def test_empty_answer_is_asked_once_more_with_reply_required(ctx):
+    client, _, _ = ctx
+    llm = SecondTryLlm()
+    app.dependency_overrides[chat_router.get_llm] = lambda: llm
+
+    assert ask(client, [1]).json()["reply"] == "나는 잘 모르겠어요."
+    events = _stream_events(client)
+
+    assert [event["type"] for event in events] == ["trace", "delta", "done"]
+    assert events[1]["text"] == events[-1]["reply"] == "나는 잘 모르겠어요."
+    assert len(llm.schemas) == 2  # 질문마다 한 번만 다시 부른다
+    assert all(schema["required"] == ["reply"] for schema in llm.schemas)
+
+
+def test_failed_second_try_keeps_the_ask_again_reply(ctx):
+    client, _, _ = ctx
+    app.dependency_overrides[chat_router.get_llm] = lambda: SecondTryLlm(fail=True)
+
+    assert ask(client, [1]).json()["reply"] == service.EMPTY_ANSWER_REPLY
+    events = _stream_events(client)
+    assert [event["type"] for event in events] == ["trace", "done"]
+    assert events[-1]["reply"] == service.EMPTY_ANSWER_REPLY
 
 
 def _evidence(*excerpts):
@@ -249,7 +295,7 @@ class CitingLlm(FakeLlm):
     def _answer(self):
         return json.dumps({"reply": "그날 밤 그녀를 만났지요.", "interpretation": "", "evidenceIds": self.cited, "status": "answered"})
 
-    def complete(self, messages, json_mode=False, temperature=0.0):
+    def complete(self, messages, json_mode=False, temperature=0.0, schema=None):
         self.calls.append(messages)
         return "dreamer meets Nastenka" if not json_mode else self._answer()
 
@@ -294,3 +340,51 @@ def test_chat_answer_without_verified_citation_is_saved_as_insufficient(ctx):
     assert data["citedIds"] == []
     saved = client.get(f"/api/sessions/{data['sessionId']}/messages").json()["messages"][-1]
     assert saved["status"] == "insufficient_evidence"
+
+
+def test_past_talk_is_text_before_the_new_question(ctx):
+    """지난 답을 assistant 메시지로 넘기면 모델이 그대로 베껴서, 새 질문 앞에 글로 넣는다."""
+    client, _, llm = ctx
+    session = ask(client, [1], question="왜 혼자 걸었나요?").json()["sessionId"]
+    first = llm.calls[-1]
+    ask(client, [1], sessionId=session, question="그럼 외롭지 않았나요?")
+    second = llm.calls[-1]
+
+    assert "[지금까지 나눈 말]" not in first[-1]["content"]
+    assert [message["role"] for message in first] == [message["role"] for message in second] == ["system", "user"]
+    assert second[-1]["content"].endswith(
+        "[지금까지 나눈 말]\n독자: 왜 혼자 걸었나요?\n당신: 그날 밤 나는 그녀를 만났지요.\n\n[독자의 질문]\n그럼 외롭지 않았나요?"
+    )
+
+
+def test_group_past_talk_keeps_who_said_it(ctx):
+    client, _, llm = ctx
+    book = {**BOOK, "characters": [*BOOK["characters"], {"id": "nastenka", "name": "나스텐카"}]}
+    app.dependency_overrides[chat_router.get_books] = lambda: [book]
+    group = {"characterId": None, "characterIds": ["dreamer", "nastenka"]}
+    session = ask(client, [1], question="둘은 어떻게 만났나요?", **group).json()["sessionId"]
+    ask(client, [1], sessionId=session, question="다시 만날 건가요?", **group)
+
+    said = "그날 밤 나는 그녀를 만났지요."
+    dreamer, nastenka = llm.calls[-2], llm.calls[-1]
+    system = nastenka[0]["content"]
+    assert system.index("[단체 대화]") < system.index("[출력 형식]")  # 형식 안내가 뒤로 묻히면 빈 답이 는다
+    for messages in (dreamer, nastenka):
+        assert [message["role"] for message in messages] == ["system", "user"]
+        assert f"[지금까지 나눈 말]\n독자: 둘은 어떻게 만났나요?\n몽상가: {said}\n나스텐카: {said}\n\n[독자의 질문]" in messages[-1]["content"]
+    assert nastenka[-1]["content"].endswith(f"[방금 다른 인물들이 한 말]\n몽상가: {said}")
+
+
+def test_long_past_talk_keeps_only_recent_lines_within_the_limit():
+    """지난 말이 길어져도 문맥 한도를 넘지 않게, 최근 말부터 정해진 길이만 담는다."""
+    history = [
+        service.Message(role="user" if i % 2 == 0 else "character", content=f"{i}번째 말 " + "가" * 400, trace=[])
+        for i in range(24)
+    ]
+    for group, limit in ((False, service.MAX_PAST_CHARS), (True, service.MAX_PAST_CHARS_GROUP)):
+        header, *lines = service._past_talk(history, group).split("\n")
+        assert header == "[지금까지 나눈 말]"
+        assert 0 < sum(map(len, lines)) <= limit
+        assert lines[-1].startswith("당신: 23번째 말") and lines[-1].endswith("…")
+        assert [int(line.split("번째")[0].split(": ")[1]) for line in lines] == list(range(24 - len(lines), 24))
+    assert service._past_talk([], False) == ""

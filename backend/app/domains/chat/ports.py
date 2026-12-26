@@ -44,8 +44,10 @@ class SearchPort(Protocol):
 
 
 class LlmPort(Protocol):
-    def complete(self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0) -> str:
-        """채팅 메시지를 보내고 응답 본문 텍스트를 돌려준다."""
+    def complete(
+        self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0, schema: dict | None = None
+    ) -> str:
+        """채팅 메시지를 보내고 응답 본문 텍스트를 돌려준다. schema(JSON Schema)를 주면 그 모양의 JSON 을 강제한다."""
         ...
 
     def stream(self, messages: list[dict], json_mode: bool = False, temperature: float = 0.0) -> Iterator[str]:

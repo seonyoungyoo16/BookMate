@@ -39,6 +39,10 @@ logger = logging.getLogger(__name__)
 MAX_EVIDENCE = 6
 MAX_EXCERPT_CHARS = 1500
 HISTORY_MESSAGES = 6
+# 지난 말은 질문과 한 메시지라 모델 서버가 오래된 것만 잘라 주지 않는다. 문맥 4,096토큰인 로컬 모델에도 들어가게 줄인다.
+MAX_PAST_CHARS = 1200
+MAX_PAST_CHARS_GROUP = 600  # 단체 대화는 규칙과 앞 인물들의 말이 더 붙는다
+MAX_PAST_LINE_CHARS = 200
 PARAGRAPH_ID = re.compile(r"\[([A-Z]+(?:-REL)?-\d{2}-\d{3})\]")  # 관계 카드(WN-REL-03-001)도 근거 번호로 인정
 PARAGRAPH_LINE = re.compile(r"\[([A-Z]+-\d{2}-\d{3})\]\s*(.*)", re.DOTALL)
 STATUSES = {"answered", "insufficient_evidence", "out_of_scope"}
@@ -73,7 +77,7 @@ SYSTEM_PROMPT = """당신은 도스토옙스키의 『{book_title}』 속 인물
 - "~에 대해", "~에 있어", "~을 통해", "~에 의해", "가지고 있다", "~되어진다"를 쓰지 말고 바로 말합니다.
 - "~적", "~성" 명사를 겹쳐 쓰지 말고 동사·형용사로 풉니다. ("모순적 태도를 드러낸다" → "앞뒤가 맞지 않게 군다")
 - 연결어미(-며, -고, -지만) 뒤에 쉼표를 찍지 않습니다. "단순한 X를 넘어", "주목할 만하다", "~라는 점에서" 같은 꾸밈말은 뺍니다.
-- interpretation 은 짧은 평서문 한두 개로, 원문에서 일어난 일을 구체적으로 씁니다. "묘사한다", "드러낸다", "보여준다"로 끝맺지 않습니다.
+- interpretation 은 짧은 평서문 한두 개로, 원문에서 일어난 일을 구체적으로 씁니다. "묘사한다", "드러낸다", "보여준다"로 끝맺지 않습니다.{group_rules}
 
 [출력 형식] 아래 JSON 객체 하나만 출력합니다. 키는 반드시 reply 를 맨 먼저, 아래 순서대로 씁니다.
 {{
@@ -83,18 +87,34 @@ SYSTEM_PROMPT = """당신은 도스토옙스키의 『{book_title}』 속 인물
   "status": "answered | insufficient_evidence | out_of_scope 중 하나"
 }}"""
 
-# 여러 인물을 고르면 SYSTEM_PROMPT 뒤에 붙는다.
+# 모델이 "{ }"처럼 빈 JSON 을 냈을 때 다시 부르며 강제하는 형식. reply 만 필수로 두어야 reply 가 맨 앞에 나온다.
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reply": {"type": "string", "minLength": 1},
+        "interpretation": {"type": "string"},
+        "evidenceIds": {"type": "array", "items": {"type": "string"}},
+        "status": {"type": "string", "enum": ["answered", "insufficient_evidence", "out_of_scope"]},
+    },
+    "required": ["reply"],
+    "additionalProperties": False,
+}
+
+# 이름이 뒤에서 밝혀지는 인물이 있으면 SYSTEM_PROMPT 뒤에 붙는다.
 NAME_RULE = (
     "아직 이름이 밝혀지지 않은 인물이 있습니다: {aliases}. 답과 해석 어디에서도 이 인물의 실제 이름을 쓰거나 "
     "짐작하지 말고, 반드시 이 호칭으로만 부르세요."
 )
 
+# 여러 인물을 고르면 SYSTEM_PROMPT 의 [출력 형식] 앞에 들어간다. 형식 안내가 맨 끝이 아니면 작은 모델이 빈 JSON 을 자주 냈다.
 GROUP_PROMPT = """
 
 [단체 대화]
 - 지금은 독자와 {others}이(가) 함께 있는 단체 대화입니다. 당신은 '{character_name}'로서만 말합니다.
-- 대화 기록의 "이름: 말"은 누가 한 말인지 표시한 것입니다. reply 에는 이름표를 붙이지 마세요.
-- 방금 다른 인물이 한 말이 있으면 그 말에 자연스럽게 반응하며 이어 가세요.
+- [지금까지 나눈 말]의 "이름: 말"은 누가 한 말인지 표시한 것입니다. reply 에는 이름표를 붙이지 마세요.
+- 질문 속 "나"는 독자입니다. 독자는 책 밖에서 찾아와 방금 만난 사람이라 대목에 나오지 않습니다.
+- 대목은 소설 원문이고 그 안의 "I"는 대개 다른 인물입니다. 당신이 겪은 일이 아니면 당신 일처럼 말하지 마세요.
+- 방금 다른 인물이 한 말이 있으면 자연스럽게 반응하되 되풀이하지 말고, 당신만의 처지와 말투로 독자에게 답하세요.
 - reply 는 2~4문장으로 짧게 하고, 선택된 장 밖의 일은 말하지 않습니다."""
 
 
@@ -224,8 +244,9 @@ def chat(
     started = time.perf_counter()
     try:
         for character in turn.speakers:
-            raw = llm.complete(_speaker_messages(turn, character, answers), json_mode=True, temperature=0.7)
-            answers.append(_check_citations(_parse_answer(raw), turn.evidence))
+            messages = _speaker_messages(turn, character, answers)
+            raw = llm.complete(messages, json_mode=True, temperature=0.7)
+            answers.append(_check_citations(_answer_or_retry(llm, messages, raw), turn.evidence))
     except ExternalServiceError as exc:
         db.rollback()
         raise UpstreamFailure(str(exc)) from exc
@@ -252,13 +273,17 @@ def chat_stream(
             if len(turn.speakers) > 1:
                 yield {"type": "speaker", "characterId": character["id"], "name": character["name"]}
             raw, sent = "", ""
-            for piece in llm.stream(_speaker_messages(turn, character, answers), json_mode=True, temperature=0.7):
+            messages = _speaker_messages(turn, character, answers)
+            for piece in llm.stream(messages, json_mode=True, temperature=0.7):
                 raw += piece
                 reply = _partial_reply(raw)
                 if len(reply) > len(sent):
                     yield {"type": "delta", "text": reply[len(sent):]}
                     sent = reply
-            answers.append(_check_citations(_parse_answer(raw), turn.evidence))
+            answer = _answer_or_retry(llm, messages, raw)
+            if not sent and answer["reply"] != EMPTY_ANSWER_REPLY:  # 다시 불러 얻은 답은 한 번에 보낸다
+                yield {"type": "delta", "text": answer["reply"]}
+            answers.append(_check_citations(answer, turn.evidence))
         turn.trace.append(_answer_step(llm, started))
         response, replies = _save(db, turn, answers)
     except (InvalidChatRequest, UpstreamFailure, ExternalServiceError) as exc:
@@ -405,37 +430,48 @@ def _find_speakers(book: dict, character_ids: list[str], last_chapter: int) -> l
 
 
 def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[dict]:
-    """한 인물의 프롬프트: 페르소나(+단체 규칙), 이름표 붙은 기록, 근거·질문, 이번 차례에 앞 인물들이 한 말."""
+    """한 인물의 프롬프트: 페르소나(+단체 규칙), 근거, 이름표 붙은 지난 말, 질문, 이번 차례에 앞 인물들이 한 말."""
     group = len(turn.speakers) > 1
+    others = ", ".join(item["name"] for item in turn.speakers if item is not character)
+    group_rules = GROUP_PROMPT.format(others=others, character_name=character["name"]) if group else ""
     system = SYSTEM_PROMPT.format(
         book_title=turn.book["title"],
         character_name=character["name"],
         persona=character.get("persona") or DEFAULT_PERSONA,
         chapter_titles=turn.chapter_titles,
+        group_rules=group_rules,
     )
     # 고른 장까지 이름이 나오지 않은 인물: 모델이 원작 지식으로 이름을 말하지 않게 막는다.
     last = max(turn.session.chapters or [0])
     hidden = [c["earlyNames"][str(last)] for c in turn.book.get("characters", []) if str(last) in c.get("earlyNames", {})]
     if hidden:
         system += "\n" + NAME_RULE.format(aliases=", ".join(f"'{alias}'" for alias in hidden))
-    if group:
-        others = ", ".join(item["name"] for item in turn.speakers if item is not character)
-        system += GROUP_PROMPT.format(others=others, character_name=character["name"])
-    messages = [{"role": "system", "content": system}]
-    for message in turn.history:
-        if message.role == "user":
-            messages.append({"role": "user", "content": message.content})
-            continue
-        name = _speaker_name(message) if group else None
-        messages.append({"role": "assistant", "content": f"{name}: {message.content}" if name else message.content})
     context = turn.perspectives.get(character["id"])
     evidence = _without_unseen(turn.evidence, context.unseen_paragraph_ids) if context else turn.evidence
-    content = _question_with_passages(turn.question, evidence, _perspective_note(turn, character))
+    notes = [_perspective_note(turn, character), _past_talk(turn.history, group)]
+    content = _question_with_passages(turn.question, evidence, "\n\n".join(note for note in notes if note))
     said = [f"{speaker['name']}: {answer['reply']}" for speaker, answer in zip(turn.speakers, answers)]
     if said:
         content += "\n\n[방금 다른 인물들이 한 말]\n" + "\n".join(said)
-    messages.append({"role": "user", "content": content})
-    return messages
+    return [{"role": "system", "content": system}, {"role": "user", "content": content}]
+
+
+def _past_talk(history: list[Message], group: bool) -> str:
+    """앞서 나눈 말을 질문 앞에 붙일 글로 옮긴다.
+
+    assistant 메시지로 넘기면 작은 모델이 새 질문에 답하지 않고 자기 앞 답을 그대로 베끼거나 빈 JSON 을 냈다.
+    """
+    lines: list[str] = []
+    room = MAX_PAST_CHARS_GROUP if group else MAX_PAST_CHARS
+    for message in reversed(history):  # 최근 말부터 담고, 자리가 차면 오래된 말은 뺀다
+        name = "독자" if message.role == "user" else (group and _speaker_name(message)) or "당신"
+        text = message.content
+        line = f"{name}: {text if len(text) <= MAX_PAST_LINE_CHARS else text[:MAX_PAST_LINE_CHARS].rstrip() + '…'}"
+        room -= len(line)
+        if room < 0:
+            break
+        lines.insert(0, line)
+    return "\n".join(["[지금까지 나눈 말]", *lines]) if lines else ""
 
 
 def _without_unseen(evidence: list[Evidence], unseen: frozenset[str]) -> list[Evidence]:
@@ -628,6 +664,18 @@ _COMMA_AFTER_ENDING = re.compile(r"(며|면서|지만|는데|고|어서|아서),
 
 def _plain(text: str) -> str:
     return _COMMA_AFTER_ENDING.sub(r"\1 ", text.strip())
+
+
+def _answer_or_retry(llm: LlmPort, messages: list[dict], raw: str) -> dict:
+    """답을 풀고, 비었으면 reply 를 강제해 한 번만 다시 부른다. 다시 불러도 실패하면 다시 물어 달라는 답을 쓴다."""
+    answer = _parse_answer(raw)
+    if answer["reply"] != EMPTY_ANSWER_REPLY:
+        return answer
+    try:
+        return _parse_answer(llm.complete(messages, json_mode=True, temperature=0.7, schema=ANSWER_SCHEMA))
+    except ExternalServiceError as exc:  # 스키마를 받지 않는 모델 서버여도 대화는 이어 간다
+        logger.warning("빈 답 다시 부르기 실패(%s)", type(exc).__name__)
+        return answer
 
 
 def _parse_answer(raw: str) -> dict:
