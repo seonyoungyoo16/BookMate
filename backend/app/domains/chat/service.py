@@ -1,17 +1,26 @@
 """인물 대화 비즈니스 로직(범위 검증, 검색, 답변 생성, 저장). router 가 호출한다."""
 import json
+import logging
 import re
 import time
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
 from app.domains.chat import crud
 from app.domains.chat.models import ChatSession, Message
-from app.domains.chat.ports import ExternalServiceError, IndexPort, LlmPort, SearchPort
+from app.domains.chat.ports import (
+    ExternalServiceError,
+    IndexPort,
+    LlmPort,
+    Perspective,
+    PerspectiveContext,
+    PerspectivePort,
+    SearchPort,
+)
 from app.domains.chat.schemas import (
     ChapterResponse,
     ChatRequest,
@@ -24,6 +33,8 @@ from app.domains.chat.schemas import (
     RefreshResponse,
     SpeakerReply,
 )
+
+logger = logging.getLogger(__name__)
 
 MAX_EVIDENCE = 6
 MAX_EXCERPT_CHARS = 1500
@@ -87,6 +98,18 @@ GROUP_PROMPT = """
 - reply 는 2~4문장으로 짧게 하고, 선택된 장 밖의 일은 말하지 않습니다."""
 
 
+# 인물의 관점 정리(온톨로지)를 근거 대목 뒤에 붙일 때 쓰는 문구
+PERSPECTIVE_INTRO = (
+    "위 대목에는 여러 사람의 말과 생각이 섞여 있습니다. 답은 당신({character_name})의 입장에서 하고 "
+    "다른 사람이 한 말을 당신의 말이나 마음으로 바꾸지 마세요. 아래에 없는 일은 위 대목에서 확인하세요. "
+    "당신의 비밀을 물으면 모른다고 하지 말고 아직 말하지 않겠다고 하되 내용은 지어내지 마세요."
+)
+UNSEEN_PASSAGE = "(당신이 없는 자리에서 있었던 일이라 뺐습니다. 이 일을 물으면 모른다고 답하세요.)"
+PRIVATE_RULE = "{ids}에 적힌 다른 인물의 생각과 느낌은 당신이 듣지 못한 것입니다. 당신의 기억처럼 말하지 마세요."
+# 관점 문장에서 인물을 부르는 호칭. {작품: {인물 ID: 호칭}}
+PERSPECTIVE_ALIASES = {"white-nights": {"dreamer": "몽상가", "nastenka": "아가씨"}}
+
+
 @dataclass
 class Turn:
     """질문 한 번의 준비 결과: 세션, 검색 과정·근거, 말할 인물들, 프롬프트 재료."""
@@ -99,6 +122,7 @@ class Turn:
     chapter_titles: str
     history: list[Message]
     question: str
+    perspectives: dict[str, PerspectiveContext] = field(default_factory=dict)  # 인물 ID → 그 인물의 관점 정리
 
 
 class InvalidChatRequest(Exception):
@@ -170,7 +194,14 @@ def get_chapter(corpus_dir: str, books: list[dict], book_id: str, chapter_id: in
     )
 
 
-def chat(db: Session, request: ChatRequest, books: list[dict], search: SearchPort, llm: LlmPort) -> ChatResponse:
+def chat(
+    db: Session,
+    request: ChatRequest,
+    books: list[dict],
+    search: SearchPort,
+    llm: LlmPort,
+    perspectives: PerspectivePort | None = None,
+) -> ChatResponse:
     """질문 하나를 처리한다: 범위 검증 → 세션 결정 → 검색 → 답변 생성 → 저장.
 
     Args:
@@ -179,6 +210,7 @@ def chat(db: Session, request: ChatRequest, books: list[dict], search: SearchPor
         books: 작품 목록(book.json 내용).
         search: 검색 포트.
         llm: LLM 포트.
+        perspectives: 인물 관점 온톨로지. None 이면 검색 근거만으로 답한다.
 
     Returns:
         인물의 답(여럿이면 첫 인물), 해석, 근거, 검색 과정, 상태.
@@ -187,7 +219,7 @@ def chat(db: Session, request: ChatRequest, books: list[dict], search: SearchPor
         InvalidChatRequest: 작품·인물·장 선택이 잘못됨.
         UpstreamFailure: 검색 또는 모델 호출 실패.
     """
-    turn = _prepare(db, request, books, search, llm)
+    turn = _prepare(db, request, books, search, llm, perspectives)
     answers: list[dict] = []
     started = time.perf_counter()
     try:
@@ -203,11 +235,16 @@ def chat(db: Session, request: ChatRequest, books: list[dict], search: SearchPor
 
 
 def chat_stream(
-    db: Session, request: ChatRequest, books: list[dict], search: SearchPort, llm: LlmPort
+    db: Session,
+    request: ChatRequest,
+    books: list[dict],
+    search: SearchPort,
+    llm: LlmPort,
+    perspectives: PerspectivePort | None = None,
 ) -> Iterator[dict]:
     """chat() 과 같은 일을 이벤트로 흘려보낸다: trace → (여럿이면 인물마다 speaker) delta 반복 → done. 실패하면 error."""
     try:
-        turn = _prepare(db, request, books, search, llm)
+        turn = _prepare(db, request, books, search, llm, perspectives)
         yield {"type": "trace", "trace": turn.trace, "evidence": [item.model_dump(by_alias=True) for item in turn.evidence]}
         answers: list[dict] = []
         started = time.perf_counter()
@@ -264,7 +301,14 @@ def _answer_step(llm: LlmPort, started: float) -> dict:
     return {"step": "answer", "detail": f"{_model(llm)} · 답변 생성", "ms": _ms(started)}
 
 
-def _prepare(db: Session, request: ChatRequest, books: list[dict], search: SearchPort, llm: LlmPort) -> Turn:
+def _prepare(
+    db: Session,
+    request: ChatRequest,
+    books: list[dict],
+    search: SearchPort,
+    llm: LlmPort,
+    perspectives: PerspectivePort | None = None,
+) -> Turn:
     """답변 생성 전 단계(범위·인물 검증 → 세션 결정 → 검색 1번)를 하고 질문 한 번의 재료를 돌려준다."""
     book = next((item for item in books if item["id"] == request.book_id), None)
     if book is None:
@@ -297,6 +341,10 @@ def _prepare(db: Session, request: ChatRequest, books: list[dict], search: Searc
     except ExternalServiceError as exc:
         db.rollback()
         raise UpstreamFailure(str(exc)) from exc
+    contexts = _find_perspectives(perspectives, book["id"], speakers, chapters, evidence)
+    if contexts:
+        counts = ", ".join(f"{item['name']} {len(contexts[item['id']].perspectives)}개" for item in speakers if item["id"] in contexts)
+        trace.append({"step": "perspective", "detail": f"인물이 직접 말하고 겪은 것 정리: {counts}"})
     return Turn(
         session=session,
         trace=trace,
@@ -306,7 +354,37 @@ def _prepare(db: Session, request: ChatRequest, books: list[dict], search: Searc
         chapter_titles=", ".join(titles[chapter] for chapter in chapters),
         history=history,
         question=request.question,
+        perspectives=contexts,
     )
+
+
+def _find_perspectives(
+    port: PerspectivePort | None, book_id: str, speakers: list[dict], chapters: list[int], evidence: list[Evidence]
+) -> dict[str, PerspectiveContext]:
+    """인물마다 관점 정리를 찾는다. 켜지 않았거나 확인된 원문이 없거나 조회가 실패하면 빈 dict(기존 방식)."""
+    passages = _original_passages(evidence) if port is not None else {}
+    if not passages:
+        return {}
+    try:
+        found = {item["id"]: port.context(book_id, item["id"], chapters, passages) for item in speakers}
+    except Exception as exc:  # noqa: BLE001 - 보조 정보라서 실패해도 기존 검색 근거로 답한다
+        logger.warning("인물 관점 조회 실패(%s), 검색 근거만 씁니다", type(exc).__name__)
+        return {}
+    return {character_id: context for character_id, context in found.items() if context is not None}
+
+
+def _original_passages(evidence: list[Evidence]) -> dict[str, str]:
+    """모델에게 실제로 준 발췌에서 원문 문단 번호와 본문을 꺼낸다.
+
+    관계 카드와, 카드가 번호만 가리키는 문단은 본문이 없으니 넣지 않는다.
+    """
+    passages: dict[str, str] = {}
+    for item in evidence:
+        parts = PARAGRAPH_START.split(item.excerpt)  # [앞부분, 번호, 본문, 번호, 본문, ...]
+        for pid, text in zip(parts[1::2], parts[2::2]):
+            if "-REL-" not in pid and int(pid.split("-")[-2]) == item.chapter and len(text) > len(passages.get(pid, "")):
+                passages[pid] = text.strip()
+    return passages
 
 
 def _find_speakers(book: dict, character_ids: list[str], last_chapter: int) -> list[dict]:
@@ -350,12 +428,83 @@ def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[
             continue
         name = _speaker_name(message) if group else None
         messages.append({"role": "assistant", "content": f"{name}: {message.content}" if name else message.content})
-    content = _question_with_passages(turn.question, turn.evidence)
+    context = turn.perspectives.get(character["id"])
+    evidence = _without_unseen(turn.evidence, context.unseen_paragraph_ids) if context else turn.evidence
+    content = _question_with_passages(turn.question, evidence, _perspective_note(turn, character))
     said = [f"{speaker['name']}: {answer['reply']}" for speaker, answer in zip(turn.speakers, answers)]
     if said:
         content += "\n\n[방금 다른 인물들이 한 말]\n" + "\n".join(said)
     messages.append({"role": "user", "content": content})
     return messages
+
+
+def _without_unseen(evidence: list[Evidence], unseen: frozenset[str]) -> list[Evidence]:
+    """이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 발췌에서 뺀 사본. 화면에 보이는 근거는 그대로다."""
+    cleaned = []
+    for item in evidence:
+        parts = PARAGRAPH_START.split(item.excerpt)
+        text = parts[0]
+        for pid, body in zip(parts[1::2], parts[2::2]):
+            refs = set(EVIDENCE_REF.findall(body)) if "-REL-" in pid else {pid}
+            text += f"{UNSEEN_PASSAGE}\n\n" if refs and refs <= unseen else f"[{pid}]{body}"
+        cleaned.append(item.model_copy(update={"excerpt": text.strip()}))
+    return cleaned
+
+
+def _perspective_note(turn: Turn, character: dict) -> str:
+    """인물의 관점 정리를 프롬프트 문단으로 쓴다. 내부 ID·URI 는 쓰지 않고, 이름은 고른 장까지의 호칭만 쓴다."""
+    context = turn.perspectives.get(character["id"])
+    if context is None:
+        return ""
+    names = _names_as_of(turn.book, max(turn.session.chapters))
+    own_alias = PERSPECTIVE_ALIASES.get(turn.book["id"], {}).get(character["id"], "")
+    groups: dict[str, list[str]] = {}
+    for item in context.perspectives:
+        ids = "".join(f"[{pid}]" for pid in item.paragraph_ids)
+        line = f"- {_to_second_person(item.claim, own_alias)}{_certainty(item)} {ids}"
+        groups.setdefault(_perspective_group(item, character["id"], names), []).append(line)
+    title = next((item["title"] for item in turn.book["chapters"] if item["id"] == context.chapter), "")
+    lines = [f"[{title}, 당신의 입장]", PERSPECTIVE_INTRO.format(character_name=character["name"])]
+    for heading in sorted(groups, key=lambda text: not text.startswith("당신")):  # 자기 말과 마음을 먼저 둔다
+        lines += [f"{heading}:", *groups[heading]]
+    if context.private_paragraph_ids:
+        lines.append(PRIVATE_RULE.format(ids=", ".join(f"[{pid}]" for pid in context.private_paragraph_ids)))
+    return "\n".join(lines)
+
+
+def _perspective_group(item: Perspective, character_id: str, names: dict[str, str]) -> str:
+    """진술을 묶을 제목: 내가 말하고 느낀 것인지, 상대에게 들은 말인지, 함께 겪은 일인지."""
+    if item.speaker_id == character_id:
+        return "당신이 말하고 느낀 것"
+    if item.mode == "DirectSpeech":
+        return f"{names.get(item.speaker_id, item.speaker_label)}에게 들은 말(당신의 말이 아님)"
+    return "함께 겪은 일"
+
+
+def _certainty(item: Perspective) -> str:
+    """확신의 정도를 괄호로 붙인다. belief·revised 는 온톨로지 추론으로 얻은 분류다."""
+    notes = []
+    if item.belief:
+        notes.append("그렇게 여길 뿐 확인된 사실은 아님")
+    if item.revised:
+        notes.append("처음과 달라진 마음")
+    if item.stance == "Uncertain":
+        notes.append("확신하지 못함")
+    elif item.stance == "Rejects":
+        notes.append("아니라고 여김")
+    return f" ({', '.join(notes)})" if notes else ""
+
+
+def _to_second_person(claim: str, alias: str) -> str:
+    """관점 문장에서 말할 인물의 호칭을 "당신"으로 바꾼다. 호칭은 모두 받침이 없어 조사도 함께 바꾼다."""
+    if not alias:
+        return claim
+    return re.sub(rf"{alias}([는가를와]?)", lambda match: "당신" + {"는": "은", "가": "이", "를": "을", "와": "과"}.get(match[1], ""), claim)
+
+
+def _names_as_of(book: dict, last_chapter: int) -> dict[str, str]:
+    """고른 마지막 장까지 알려진 인물 이름. 이름이 뒤에서 밝혀지는 인물은 그때의 호칭이다."""
+    return {item["id"]: item.get("earlyNames", {}).get(str(last_chapter), item["name"]) for item in book.get("characters", [])}
 
 
 def _speaker_name(message: Message) -> str | None:
@@ -418,6 +567,8 @@ def _resolve_session(db: Session, request: ChatRequest, character_key: str, chap
 
 
 # 관계 카드 끝의 "Evidence: WN-02-001, WN-02-007" — 카드가 근거면 이 원문 문단으로 이어 준다.
+# 발췌에서 문단이 시작하는 자리(줄 맨 앞의 번호). 번호와 본문을 나눌 때 쓴다.
+PARAGRAPH_START = re.compile(r"^\[([A-Z]+(?:-REL)?-\d{2}-\d{3})\]", re.MULTILINE)
 EVIDENCE_REF = re.compile(r"(?<![A-Z-])([A-Z]+-\d{2}-\d{3})")
 
 
@@ -462,12 +613,13 @@ def _build_evidence(results: list[dict], chapters: list[int], titles: dict[int, 
     return evidence
 
 
-def _question_with_passages(question: str, evidence: list[Evidence]) -> str:
+def _question_with_passages(question: str, evidence: list[Evidence], note: str = "") -> str:
     if evidence:
         passages = "\n\n".join(f"({item.chapter_title}) {item.excerpt}" for item in evidence)
     else:
         passages = "(주어진 대목이 없습니다. 기억나는 것이 없다고 답해야 합니다.)"
-    return f"[기억나는 대목]\n{passages}\n\n[독자의 질문]\n{question}"
+    middle = f"{note}\n\n" if note else ""
+    return f"[기억나는 대목]\n{passages}\n\n{middle}[독자의 질문]\n{question}"
 
 
 # 연결어미 바로 뒤 쉼표는 한국어 AI 글의 대표 흔적이다 (im-not-ai C-11). 해석 문장에서만 지운다.
