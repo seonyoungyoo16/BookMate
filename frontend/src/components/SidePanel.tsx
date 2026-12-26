@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { formatMs, splitPassages } from "../evidence";
 import type { ChatResponse, SourceTarget, TraceStep } from "../types";
+import PanelFoldButton from "./PanelFoldButton";
 
 export type PanelTab = "evidence" | "trace";
 
@@ -18,6 +19,7 @@ interface Props {
   onToggleDeep: (on: boolean) => void;
   open: boolean;
   onClose: () => void;
+  onFold: () => void;
   onOpenSource: (target: SourceTarget) => void;
 }
 
@@ -57,6 +59,7 @@ export default function SidePanel(props: Props) {
         >
           AutoRAG 검색 로그
         </button>
+        <PanelFoldButton onFold={props.onFold} />
         <button type="button" className="panel-close" onClick={onClose} aria-label="닫기">
           ×
         </button>

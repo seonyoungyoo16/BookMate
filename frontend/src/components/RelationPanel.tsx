@@ -1,5 +1,6 @@
 import { pairKey, type GraphView } from "../graph";
 import type { GraphSelection } from "./RelationView";
+import PanelFoldButton from "./PanelFoldButton";
 
 interface Props {
   graph: GraphView | null;
@@ -8,14 +9,16 @@ interface Props {
   onSelect: (s: GraphSelection) => void;
   open: boolean;
   onClose: () => void;
+  onFold: () => void;
 }
 
 /** 오른쪽(관계도 탭): 고른 인물의 관계 목록이나 두 사람의 관계 흐름 */
-export default function RelationPanel({ graph, selection, chapterTitle, onSelect, open, onClose }: Props) {
+export default function RelationPanel({ graph, selection, chapterTitle, onSelect, open, onClose, onFold }: Props) {
   return (
     <aside className={`panel${open ? " is-open" : ""}`} aria-label="인물 관계 자세히 보기">
       <div className="panel-tabs">
         <span className="panel-tab is-active">{selection?.kind === "pair" ? "두 사람의 관계 흐름" : "인물의 관계"}</span>
+        <PanelFoldButton onFold={onFold} />
         <button type="button" className="panel-close" onClick={onClose} aria-label="닫기">
           ×
         </button>
