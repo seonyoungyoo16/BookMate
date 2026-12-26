@@ -373,3 +373,18 @@ def test_group_past_talk_keeps_who_said_it(ctx):
         assert [message["role"] for message in messages] == ["system", "user"]
         assert f"[지금까지 나눈 말]\n독자: 둘은 어떻게 만났나요?\n몽상가: {said}\n나스텐카: {said}\n\n[독자의 질문]" in messages[-1]["content"]
     assert nastenka[-1]["content"].endswith(f"[방금 다른 인물들이 한 말]\n몽상가: {said}")
+
+
+def test_long_past_talk_keeps_only_recent_lines_within_the_limit():
+    """지난 말이 길어져도 문맥 한도를 넘지 않게, 최근 말부터 정해진 길이만 담는다."""
+    history = [
+        service.Message(role="user" if i % 2 == 0 else "character", content=f"{i}번째 말 " + "가" * 400, trace=[])
+        for i in range(24)
+    ]
+    for group, limit in ((False, service.MAX_PAST_CHARS), (True, service.MAX_PAST_CHARS_GROUP)):
+        header, *lines = service._past_talk(history, group).split("\n")
+        assert header == "[지금까지 나눈 말]"
+        assert 0 < sum(map(len, lines)) <= limit
+        assert lines[-1].startswith("당신: 23번째 말") and lines[-1].endswith("…")
+        assert [int(line.split("번째")[0].split(": ")[1]) for line in lines] == list(range(24 - len(lines), 24))
+    assert service._past_talk([], False) == ""

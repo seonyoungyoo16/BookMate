@@ -39,6 +39,10 @@ logger = logging.getLogger(__name__)
 MAX_EVIDENCE = 6
 MAX_EXCERPT_CHARS = 1500
 HISTORY_MESSAGES = 6
+# 지난 말은 질문과 한 메시지라 모델 서버가 오래된 것만 잘라 주지 않는다. 문맥 4,096토큰인 로컬 모델에도 들어가게 줄인다.
+MAX_PAST_CHARS = 1200
+MAX_PAST_CHARS_GROUP = 600  # 단체 대화는 규칙과 앞 인물들의 말이 더 붙는다
+MAX_PAST_LINE_CHARS = 200
 PARAGRAPH_ID = re.compile(r"\[([A-Z]+(?:-REL)?-\d{2}-\d{3})\]")  # 관계 카드(WN-REL-03-001)도 근거 번호로 인정
 PARAGRAPH_LINE = re.compile(r"\[([A-Z]+-\d{2}-\d{3})\]\s*(.*)", re.DOTALL)
 STATUSES = {"answered", "insufficient_evidence", "out_of_scope"}
@@ -457,10 +461,16 @@ def _past_talk(history: list[Message], group: bool) -> str:
 
     assistant 메시지로 넘기면 작은 모델이 새 질문에 답하지 않고 자기 앞 답을 그대로 베끼거나 빈 JSON 을 냈다.
     """
-    lines = []
-    for message in history:
+    lines: list[str] = []
+    room = MAX_PAST_CHARS_GROUP if group else MAX_PAST_CHARS
+    for message in reversed(history):  # 최근 말부터 담고, 자리가 차면 오래된 말은 뺀다
         name = "독자" if message.role == "user" else (group and _speaker_name(message)) or "당신"
-        lines.append(f"{name}: {message.content}")
+        text = message.content
+        line = f"{name}: {text if len(text) <= MAX_PAST_LINE_CHARS else text[:MAX_PAST_LINE_CHARS].rstrip() + '…'}"
+        room -= len(line)
+        if room < 0:
+            break
+        lines.insert(0, line)
     return "\n".join(["[지금까지 나눈 말]", *lines]) if lines else ""
 
 
