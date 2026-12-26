@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchBooks, sendChatStream } from "./api";
 import { bookLook, josa, suggestionsFor } from "./content";
 import type { Book, Character, ChatResponse, SourceTarget, ThreadItem } from "./types";
@@ -10,7 +10,10 @@ import BookShelf from "./components/BookShelf";
 import SidePanel, { type PanelTab } from "./components/SidePanel";
 import RelationView, { type GraphSelection } from "./components/RelationView";
 import RelationPanel from "./components/RelationPanel";
+import PanelResizer from "./components/PanelResizer";
 import { graphUntil, hasGraph, pairKey, type GraphView } from "./graph";
+import { readPanelFolded, savePanelFolded } from "./panelFold";
+import { readPanelWidth, savePanelWidth } from "./panelWidth";
 
 type View = "chat" | "graph";
 
@@ -33,6 +36,11 @@ export default function App() {
   const [focusedEvidence, setFocusedEvidence] = useState<number | null>(null);
   const [panelTab, setPanelTab] = useState<PanelTab>("evidence");
   const [panelOpen, setPanelOpen] = useState(false);
+  // 넓은 화면에서 오른쪽 패널을 접었는지. 다음에 열어도 그대로 둔다.
+  const [panelFolded, setPanelFolded] = useState(() => readPanelFolded());
+  // 끌어서 정한 패널 너비(px). null 이면 기본 비율.
+  const [panelWidth, setPanelWidth] = useState(() => readPanelWidth());
+  const panelToggleRef = useRef<HTMLButtonElement>(null);
   const [source, setSource] = useState<SourceTarget | null>(null);
   const [view, setView] = useState<View>("chat");
   const [graphSel, setGraphSel] = useState<GraphSelection>(null);
@@ -139,9 +147,23 @@ export default function App() {
     setGraphSel(top ? { kind: "pair", a: top.a, b: top.b } : graph.people[0] ? { kind: "person", id: graph.people[0].id } : null);
   }, [graph, graphSel]);
 
+  function openPanel() {
+    setPanelOpen(true);
+    setPanelFolded(false);
+    savePanelFolded(false);
+  }
+
+  function foldPanel() {
+    setPanelOpen(false);
+    setPanelFolded(true);
+    savePanelFolded(true);
+    // 누른 버튼이 사라지므로 다시 펼치는 버튼으로 초점을 옮긴다.
+    requestAnimationFrame(() => panelToggleRef.current?.focus());
+  }
+
   function selectInGraph(sel: GraphSelection) {
     setGraphSel(sel);
-    setPanelOpen(true);
+    openPanel();
   }
 
   const activeReply = thread.find((t) => t.kind === "reply" && t.id === activeReplyId);
@@ -187,7 +209,7 @@ export default function App() {
     setActiveReplyId(replyId);
     setFocusedEvidence(index);
     setPanelTab(index == null ? "trace" : "evidence");
-    setPanelOpen(true);
+    openPanel();
   }
 
   async function ask(raw: string) {
@@ -288,7 +310,10 @@ export default function App() {
   const showPanel = activeView === "graph" || thread.some((item) => item.kind === "reply");
 
   return (
-    <div className={`app${showPanel ? "" : " no-panel"}`}>
+    <div
+      className={`app${!showPanel ? " no-panel" : panelFolded ? " is-folded" : panelWidth != null ? " is-sized" : ""}`}
+      style={panelWidth != null ? ({ "--panel-w": `${panelWidth}px` } as CSSProperties) : undefined}
+    >
       <header className="topbar">
         <h1 className="brand">
           <svg className="brand-mark" viewBox="0 0 16 20" aria-hidden="true">
@@ -359,7 +384,7 @@ export default function App() {
                   .filter((c) => c.id <= readTo)
                   .reduce((sum, c) => sum + c.paragraphs, 0)}문단`}
           </span>
-          <button type="button" className="panel-toggle" onClick={() => setPanelOpen(true)}>
+          <button ref={panelToggleRef} type="button" className="panel-toggle" onClick={openPanel} title="패널 펼치기">
             {activeView === "chat" ? (
               <>
                 근거 문장{evidenceCount > 0 && <span className="tab-count">{evidenceCount}</span>}
@@ -464,6 +489,16 @@ export default function App() {
         )}
       </main>
 
+      {showPanel && !panelFolded && (
+        <PanelResizer
+          key={activeView} // 탭마다 패널이 새로 만들어지므로 너비도 새로 잰다
+          onResize={setPanelWidth}
+          onCommit={(width) => {
+            setPanelWidth(width);
+            savePanelWidth(width);
+          }}
+        />
+      )}
       {activeView === "graph" ? (
         <RelationPanel
           graph={graph}
@@ -472,6 +507,7 @@ export default function App() {
           onSelect={setGraphSel}
           open={panelOpen}
           onClose={() => setPanelOpen(false)}
+          onFold={foldPanel}
         />
       ) : (
         showPanel && (
@@ -489,6 +525,7 @@ export default function App() {
         onToggleDeep={setDeep}
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
+        onFold={foldPanel}
         onOpenSource={setSource}
       />
         )
