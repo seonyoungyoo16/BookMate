@@ -1,0 +1,2272 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:bm="https://example.org/bookmate/perspective#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+  <owl:Ontology rdf:about="https://example.org/bookmate/white-nights/ch01">
+    <owl:versionInfo>0.1.0</owl:versionInfo>
+    <rdfs:comment xml:lang="ko">BookMate 첫째 밤. 교육용 기존 스키마의 관점/명제/근거 구조를 확장. 가상의 example.org URI이며 독립 실행형 설계 초안. 발화/관찰/해석은 진실성 보증이 아님.</rdfs:comment>
+  </owl:Ontology>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Book">
+    <rdfs:label xml:lang="ko">작품</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Chapter">
+    <rdfs:label xml:lang="ko">장</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Agent">
+    <rdfs:label xml:lang="ko">관점 주체</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Character">
+    <rdfs:label xml:lang="ko">등장인물</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#Agent" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Narrator">
+    <rdfs:label xml:lang="ko">서술자</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#Agent" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Analyst">
+    <rdfs:label xml:lang="ko">분석자</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#Agent" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Event">
+    <rdfs:label xml:lang="ko">서술 사건</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Claim">
+    <rdfs:label xml:lang="ko">명제</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Evidence">
+    <rdfs:label xml:lang="ko">문단 근거</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Stance">
+    <rdfs:label xml:lang="ko">입장</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#EvidenceMode">
+    <rdfs:label xml:lang="ko">근거 유형</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#PerspectiveAssertion">
+    <rdfs:label xml:lang="ko">관점 진술</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#CharacterBelief">
+    <rdfs:label xml:lang="ko">인물의 믿음</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#CharacterStatement">
+    <rdfs:label xml:lang="ko">인물의 발화</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#NarratorReport">
+    <rdfs:label xml:lang="ko">서술자 보고</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#EmotionReport">
+    <rdfs:label xml:lang="ko">감정 자기보고</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#DesireReport">
+    <rdfs:label xml:lang="ko">욕망 자기보고</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#Interpretation">
+    <rdfs:label xml:lang="ko">분석자 해석</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#EvidenceBackedBelief">
+    <rdfs:label xml:lang="ko">근거가 연결된 믿음</rdfs:label>
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:intersectionOf rdf:parseType="Collection">
+          <owl:Class rdf:about="https://example.org/bookmate/perspective#CharacterBelief" />
+          <owl:Restriction>
+            <owl:onProperty rdf:resource="https://example.org/bookmate/perspective#supportedBy" />
+            <owl:someValuesFrom rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+          </owl:Restriction>
+        </owl:intersectionOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/bookmate/perspective#PerspectiveRevision">
+    <rdfs:label xml:lang="ko">관점의 변화 기록</rdfs:label>
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:intersectionOf rdf:parseType="Collection">
+          <owl:Class rdf:about="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+          <owl:Restriction>
+            <owl:onProperty rdf:resource="https://example.org/bookmate/perspective#revisesPerspective" />
+            <owl:someValuesFrom rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+          </owl:Restriction>
+        </owl:intersectionOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#inBook">
+    <rdfs:label xml:lang="ko">작품 범위</rdfs:label>
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Book" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#inChapter">
+    <rdfs:label xml:lang="ko">장 범위</rdfs:label>
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Chapter" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#assertedBy">
+    <rdfs:label xml:lang="ko">진술 주체</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Agent" />
+    <owl:inverseOf rdf:resource="https://example.org/bookmate/perspective#hasPerspective" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#hasPerspective">
+    <rdfs:label xml:lang="ko">관점 역관계</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Agent" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#subjectCharacter">
+    <rdfs:label xml:lang="ko">진술 대상</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Character" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#aboutClaim">
+    <rdfs:label xml:lang="ko">관련 명제</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Claim" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#hasStance">
+    <rdfs:label xml:lang="ko">입장</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Stance" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#evidenceMode">
+    <rdfs:label xml:lang="ko">근거 유형</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#supportedBy">
+    <rdfs:label xml:lang="ko">원문 근거</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#eventEvidence">
+    <rdfs:label xml:lang="ko">사건의 원문 위치</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#aboutEvent">
+    <rdfs:label xml:lang="ko">관련 사건</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Event" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#participant">
+    <rdfs:label xml:lang="ko">사건에 서술되는 인물</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Character" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#revisesPerspective">
+    <rdfs:label xml:lang="ko">이전 관점 기록</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#contextAllowedFor">
+    <rdfs:label xml:lang="ko">캐릭터 프롬프트 제공 허용 대상</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Character" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/bookmate/perspective#nextNarratedEvent">
+    <rdfs:label xml:lang="ko">다음 서술 단위</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="https://example.org/bookmate/perspective#Event" />
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#bookId">
+    <rdfs:label xml:lang="ko">기존 도서 ID</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Book" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#chapterNumber">
+    <rdfs:label xml:lang="ko">장 번호</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#paragraphId">
+    <rdfs:label xml:lang="ko">기존 원문 ID</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#paragraphNumber">
+    <rdfs:label xml:lang="ko">문단 번호</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#availableFromChapter">
+    <rdfs:label xml:lang="ko">독자 공개 장</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#availableFromParagraph">
+    <rdfs:label xml:lang="ko">독자 공개 문단</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#firstParagraph">
+    <rdfs:label xml:lang="ko">서술 단위 첫 문단</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#lastParagraph">
+    <rdfs:label xml:lang="ko">서술 단위 끝 문단</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#claimText">
+    <rdfs:label xml:lang="ko">명제 내용</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#eventDescription">
+    <rdfs:label xml:lang="ko">서술 단위 요약</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#repoCharacterId">
+    <rdfs:label xml:lang="ko">기존 캐릭터 내부 ID</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#graphId">
+    <rdfs:label xml:lang="ko">기존 관계도 내부 ID</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#selectable">
+    <rdfs:label xml:lang="ko">기존 대화 선택 가능</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#sourcePath">
+    <rdfs:label xml:lang="ko">레포 상대 경로</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#sourceBlob">
+    <rdfs:label xml:lang="ko">원문 blob SHA</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/bookmate/perspective#sourceRelationId">
+    <rdfs:label xml:lang="ko">기존 관계 카드 ID</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#Supports">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Stance" />
+    <rdfs:label xml:lang="ko">긍정 또는 보고</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#Rejects">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Stance" />
+    <rdfs:label xml:lang="ko">부정</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#Uncertain">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Stance" />
+    <rdfs:label xml:lang="ko">불확실</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#DirectSpeech">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+    <rdfs:label xml:lang="ko">인물의 대사(한국어 요약)</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#NarratedSelf">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+    <rdfs:label xml:lang="ko">서술자의 자기보고</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#NarratedObservation">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+    <rdfs:label xml:lang="ko">서술자의 관찰</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/perspective#Inference">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+    <rdfs:label xml:lang="ko">분석자 해석</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/book">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Book" />
+    <rdfs:label xml:lang="ko">백야</rdfs:label>
+    <bm:bookId>white-nights</bm:bookId>
+    <bm:sourcePath>corpus/white-nights/book.json</bm:sourcePath>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/chapter">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Chapter" />
+    <rdfs:label xml:lang="ko">첫째 밤</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/dreamer">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:label xml:lang="ko">몽상가</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:repoCharacterId>dreamer</bm:repoCharacterId>
+    <bm:graphId>narrator</bm:graphId>
+    <bm:selectable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:selectable>
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Narrator" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/nastenka">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:label xml:lang="ko">운하의 아가씨</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</bm:availableFromParagraph>
+    <bm:repoCharacterId>nastenka</bm:repoCharacterId>
+    <bm:graphId>nastenka</bm:graphId>
+    <bm:selectable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:selectable>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/old-man-fontanka">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:label xml:lang="ko">노인</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:repoCharacterId>old-man-fontanka</bm:repoCharacterId>
+    <bm:graphId>old-man-fontanka</bm:graphId>
+    <bm:selectable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</bm:selectable>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/obtrusive-gentleman">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <rdfs:label xml:lang="ko">불청객 신사</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</bm:availableFromParagraph>
+    <bm:repoCharacterId>obtrusive-gentleman</bm:repoCharacterId>
+    <bm:graphId>obtrusive-gentleman</bm:graphId>
+    <bm:selectable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</bm:selectable>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/analyst">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Analyst" />
+    <rdfs:label xml:lang="ko">분석자</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-001">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-001</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-001</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-002">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-002</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-002</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-003">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-003</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-003</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-004">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-004</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-004</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-005">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-005</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-005</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-006">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-006</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-006</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-007">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-007</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-007</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-008">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-008</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-008</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-009">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-009</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-009</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-010">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-010</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-010</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-011">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-011</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-011</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-012">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-012</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-012</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-013">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-013</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-013</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-014">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-014</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-014</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-015">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-015</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-015</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-016">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-016</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-016</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-017">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-017</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">17</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-017</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">17</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-018">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-018</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">18</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-018</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">18</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-019">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-019</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-019</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-020">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-020</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">20</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-020</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">20</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-021">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-021</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">21</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-021</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">21</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-022">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-022</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-022</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-023">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-023</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">23</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-023</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">23</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-024">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-024</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">24</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-024</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">24</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-025">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-025</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-025</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-026">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-026</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">26</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-026</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">26</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-027">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-027</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">27</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-027</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">27</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-028">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-028</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-028</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-029">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-029</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">29</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-029</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">29</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-030">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-030</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-030</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-031">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-031</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-031</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-032">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-032</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">32</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-032</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">32</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-033">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-033</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">33</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-033</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">33</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-034">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-034</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-034</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-035">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-035</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">35</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-035</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">35</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-036">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-036</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-036</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-037">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-037</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-037</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-038">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-038</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">38</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-038</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">38</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-039">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-039</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">39</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-039</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">39</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-040">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-040</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">40</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-040</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">40</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-041">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-041</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">41</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-041</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">41</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-042">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-042</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-042</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-043">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-043</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">43</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-043</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">43</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-044">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-044</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">44</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-044</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">44</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-045">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-045</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-045</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-046">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-046</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-046</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-047">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-047</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-047</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-048">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-048</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">48</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-048</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">48</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-049">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-049</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">49</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-049</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">49</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-050">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-050</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">50</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-050</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">50</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-051">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-051</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-051</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-052">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-052</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-052</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-053">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-053</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">53</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-053</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">53</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-054">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-054</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-054</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-055">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-055</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">55</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-055</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">55</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-056">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-056</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">56</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-056</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">56</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/WN-01-057">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <rdfs:label xml:lang="ko">WN-01-057</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:chapterNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:chapterNumber>
+    <bm:paragraphId>WN-01-057</bm:paragraphId>
+    <bm:paragraphNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:paragraphNumber>
+    <bm:sourcePath>corpus/white-nights/ch01/text.md</bm:sourcePath>
+    <bm:sourceBlob>4b32295d435164b8e28c63b6ad7ae615d5618725</bm:sourceBlob>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E01">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E01</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:lastParagraph>
+    <bm:eventDescription>몽상가는 도시 사람들이 여름 별장으로 떠나는 모습을 서술하고 자신의 고독을 돌아본다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-001" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-002" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-003" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-004" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/old-man-fontanka" />
+    <bm:sourceRelationId>WN-REL-01-001</bm:sourceRelationId>
+    <bm:sourceRelationId>WN-REL-01-002</bm:sourceRelationId>
+    <bm:sourceRelationId>WN-REL-01-003</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E02" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E02">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E02</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:lastParagraph>
+    <bm:eventDescription>도시 밖 산책에서 기분이 밝아지고 자연의 변화에 대한 비유를 한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-005" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-006" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-007" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:sourceRelationId>WN-REL-01-004</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E03" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E03">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E03</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:lastParagraph>
+    <bm:eventDescription>귀갓길 운하에서 울고 있는 아가씨를 보고 다가가려 하지만 그녀가 피한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-008" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-009" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-010" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:sourceRelationId>WN-REL-01-005</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E04" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E04">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E04</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:lastParagraph>
+    <bm:eventDescription>낯선 신사가 아가씨를 뒤쫓고 몽상가가 개입하자 신사가 물러난다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-011" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-012" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/obtrusive-gentleman" />
+    <bm:sourceRelationId>WN-REL-01-006</bm:sourceRelationId>
+    <bm:sourceRelationId>WN-REL-01-007</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E05" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E05">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E05</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:lastParagraph>
+    <bm:eventDescription>몽상가가 팔을 내주고 아가씨가 동행하며 앞서 피한 이유와 그의 떨림을 이야기한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-013" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-014" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-015" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-016" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-017" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-018" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-019" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:sourceRelationId>WN-REL-01-008</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E06" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E06">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E06</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">20</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:lastParagraph>
+    <bm:eventDescription>몽상가가 수줍음과 고독을 고백하고 아가씨는 처음에는 호의적이지만 기회라는 표현에 반문한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-020" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-021" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-022" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-023" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-024" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-025" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-026" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-027" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-028" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:sourceRelationId>WN-REL-01-009</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E07" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E07">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E07</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">33</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">29</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">33</bm:lastParagraph>
+    <bm:eventDescription>몽상가는 꿈속 이상적 만남을 설명하고 아가씨는 조언하며 다가온 이유를 묻는다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-029" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-030" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-031" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-032" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-033" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E08" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E08">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E08</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:lastParagraph>
+    <bm:eventDescription>몽상가는 개입을 의무 및 연민으로 설명하고 아가씨는 고마움과 판단을 말한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-034" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-035" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-036" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-037" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E09" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E09">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E09</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">38</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:lastParagraph>
+    <bm:eventDescription>헤어질 무렵 몽상가는 다시 만나고 싶다고 하고 아가씨는 그의 조급함을 지적한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-038" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-039" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-040" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-041" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-042" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E10" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E10">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E10</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">43</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:lastParagraph>
+    <bm:eventDescription>아가씨는 자신의 용무로 다시 올 예정이라며 우정과 비연애를 조건으로 제시하고 몽상가는 맹세한다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-043" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-044" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-045" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-046" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:sourceRelationId>WN-REL-01-010</bm:sourceRelationId>
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E11">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E11</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:lastParagraph>
+    <bm:eventDescription>아가씨는 조언자가 없다고 밝히고 신뢰를 표현하되 어떤 비밀인지는 다음 기회로 미룬다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-047" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-048" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-049" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-050" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-051" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:nextNarratedEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E12" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/E12">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <rdfs:label xml:lang="ko">E12</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:firstParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</bm:firstParagraph>
+    <bm:lastParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:lastParagraph>
+    <bm:eventDescription>더 이야기하기로 하고 헤어진 뒤 몽상가는 기뻐하며 밤새 걷는다.</bm:eventDescription>
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-052" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-053" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-054" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-055" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-056" />
+    <bm:eventEvidence rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-057" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:participant rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:sourceRelationId>WN-REL-01-011</bm:sourceRelationId>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A01">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A01</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E01" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C01" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-001" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-004" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A02">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A02</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E01" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C02" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-001" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-004" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A03">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A03</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/old-man-fontanka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E01" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C03" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-001" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A04">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#NarratorReport" />
+    <rdfs:label xml:lang="ko">A04</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E01" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C04" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-002" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-003" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A05">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A05</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E02" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C05" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-005" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-007" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A06">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A06</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E03" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C06" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedObservation" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-009" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-010" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A07">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A07</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E03" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C07" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-010" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A08">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#NarratorReport" />
+    <rdfs:label xml:lang="ko">A08</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E04" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C08" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedObservation" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-011" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-012" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A09">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#NarratorReport" />
+    <rdfs:label xml:lang="ko">A09</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E04" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C09" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedObservation" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-012" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A10">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#NarratorReport" />
+    <rdfs:label xml:lang="ko">A10</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E05" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C10" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedObservation" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-014" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A11">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A11</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E05" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C11" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Uncertain" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-015" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A12">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A12</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E05" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C12" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Uncertain" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-017" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-019" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A13">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A13</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E06" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C13" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-020" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-022" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A14">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A14</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">23</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E06" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C14" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-023" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A15">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A15</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E06" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C15" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-024" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-025" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A16">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#DesireReport" />
+    <rdfs:label xml:lang="ko">A16</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E06" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C16" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-026" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-027" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-028" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A17">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#DesireReport" />
+    <rdfs:label xml:lang="ko">A17</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E07" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C17" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-029" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-030" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A18">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A18</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E07" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C18" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-031" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A19">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A19</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E07" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C19" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Uncertain" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-031" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A20">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A20</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E08" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C20" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-034" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A21">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A21</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E08" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C21" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-035" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-036" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A22">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A22</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E08" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C22" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-037" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A23">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#DesireReport" />
+    <rdfs:label xml:lang="ko">A23</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E09" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C23" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-038" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-040" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-042" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A24">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A24</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">41</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E09" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C24" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-039" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-041" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A25">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A25</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E09" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C25" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Uncertain" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-042" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A26">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A26</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">43</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E10" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C26" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-043" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A27">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#DesireReport" />
+    <rdfs:label xml:lang="ko">A27</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E10" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C27" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-043" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-045" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A28">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A28</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E10" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C28" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-044" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-045" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-046" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A29">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A29</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C29" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-047" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A30">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A30</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">49</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C12" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-047" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-049" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:revisesPerspective rdf:resource="https://example.org/bookmate/data/white-nights/ch01/A12" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A31">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterBelief" />
+    <rdfs:label xml:lang="ko">A31</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">49</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C31" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-049" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A32">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A32</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C32" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Uncertain" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-050" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-051" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A33">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A33</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E12" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C33" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-052" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A34">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#CharacterStatement" />
+    <rdfs:label xml:lang="ko">A34</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E12" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C34" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#DirectSpeech" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-052" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-053" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-054" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A35">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#EmotionReport" />
+    <rdfs:label xml:lang="ko">A35</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E12" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C35" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#NarratedSelf" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-057" />
+    <bm:contextAllowedFor rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A36">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Interpretation" />
+    <rdfs:label xml:lang="ko">A36</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/analyst" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E10" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C36" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#Inference" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-038" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-042" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-043" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-045" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A37">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Interpretation" />
+    <rdfs:label xml:lang="ko">A37</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/analyst" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/nastenka" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E11" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C37" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#Inference" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-045" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-047" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-049" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-051" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/A38">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Interpretation" />
+    <rdfs:label xml:lang="ko">A38</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:inChapter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/chapter" />
+    <bm:assertedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/analyst" />
+    <bm:subjectCharacter rdf:resource="https://example.org/bookmate/data/white-nights/ch01/dreamer" />
+    <bm:aboutEvent rdf:resource="https://example.org/bookmate/data/white-nights/ch01/E01" />
+    <bm:aboutClaim rdf:resource="https://example.org/bookmate/data/white-nights/ch01/C38" />
+    <bm:hasStance rdf:resource="https://example.org/bookmate/perspective#Supports" />
+    <bm:evidenceMode rdf:resource="https://example.org/bookmate/perspective#Inference" />
+    <bm:supportedBy rdf:resource="https://example.org/bookmate/data/white-nights/ch01/WN-01-001" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C01">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C01</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:claimText>사람들이 떠나는 때 몽상가는 고독과 침울함을 느낀다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C02">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C02</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</bm:availableFromParagraph>
+    <bm:claimText>도시 사람들이 자신을 버리고 떠나는 듯하다고 몽상가는 느낀다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C03">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C03</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 자신이 나타나지 않으면 노인이 아쉬워하리라고 믿는다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C04">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C04</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 집들을 친근한 대상처럼 의인화한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C05">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C05</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</bm:availableFromParagraph>
+    <bm:claimText>도시 밖 산책으로 몽상가의 기분이 밝아진다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C06">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C06</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:claimText>운하의 아가씨가 울고 있다고 몽상가는 판단한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C07">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C07</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</bm:availableFromParagraph>
+    <bm:claimText>울음소리를 듣자 몽상가는 마음이 아프고 다가가는 일을 망설인다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C08">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C08</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:claimText>신사가 아가씨를 추격했다는 몽상가의 서술.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C09">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C09</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</bm:availableFromParagraph>
+    <bm:claimText>몽상가가 개입하자 신사가 물러났다는 서술.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C10">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C10</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</bm:availableFromParagraph>
+    <bm:claimText>아가씨가 팔을 잡을 때 떨고 있었다고 몽상가는 서술한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C11">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C11</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</bm:availableFromParagraph>
+    <bm:claimText>아가씨 눈물의 원인이 최근의 공포인지 이전의 슬픔인지.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C12">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C12</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가를 믿을 수 있다고 판단한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C13">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C13</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 여성 앞에서 수줍고 동요한다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C14">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C14</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">23</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가의 수줍음이 좋다고 말하고 집까지 동행을 허용한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C15">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C15</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가의 기회라는 표현이 좋지 않다고 반응한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C16">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C16</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">28</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 누군가에게 호감을 얻고 만나기를 바란다고 인정한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C17">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C17</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 이상적 만남을 꿈꾸며 거절당하지 않고 다정한 몇 마디를 듣고 싶다고 설명한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C18">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C18</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가가 스스로의 적이 되고 있다고 말하며 더 단순하게 접근하라고 조언한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C19">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C19</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</bm:availableFromParagraph>
+    <bm:claimText>모든 낯선 여성도 자기처럼 받아줄지에 대해 아가씨는 말하면서 스스로의 일반화를 수정한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C20">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C20</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 신사를 막은 이유를 밤에 혼자인 아가씨를 돕는 의무라고 설명한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C21">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C21</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 처음 다가간 이유를 울음에 마음 아팠던 형제 같은 연민이라고 설명한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C22">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C22</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">37</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가에 대한 판단이 틀리지 않아 기쁘다고 말하며 감사를 표한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C23">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C23</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 다음 날 다시 만나고 싶고 이 만남을 기억하고 싶다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C24">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C24</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">41</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가가 조급하고 거의 강요하는 듯하다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C25">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C25</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</bm:availableFromParagraph>
+    <bm:claimText>아가씨가 기억 때문에 울었을 가능성을 몽상가가 추측한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C26">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C26</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">43</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 다음 날 같은 장소에 갈 자기 용무가 있으며 그와의 재회를 개의치 않는다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C27">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C27</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 우정을 원하며 몽상가가 자신에게 사랑에 빠지지 않을 것을 조건으로 제시한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C28">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C28</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">46</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 조건을 받아들이겠다고 말하고 맹세한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C29">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C29</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 이야기하거나 조언을 구할 사람이 없다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C31">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C31</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">49</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 몽상가의 형제 같은 연민이라는 말을 듣고 속내를 털어놓을 수도 있겠다고 생각했다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C32">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C32</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 비밀을 다음 날 말할 수도 있고 아닐 수도 있다고 한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C33">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C33</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</bm:availableFromParagraph>
+    <bm:claimText>몽상가는 만남을 기적처럼 여기며 자신을 행복하게 해 주었다고 말한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C34">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C34</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</bm:availableFromParagraph>
+    <bm:claimText>아가씨는 다음 만남에서 몽상가가 먼저 자신을 이야기하는 데 동의한다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C35">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C35</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</bm:availableFromParagraph>
+    <bm:claimText>헤어진 뒤 몽상가는 행복해서 밤새 걷는다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C36">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C36</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</bm:availableFromParagraph>
+    <bm:claimText>두 사람은 재회를 원하지만 몽상가는 특별한 만남에 대한 기대가 크고 아가씨는 우정과 경계를 분명히 한다는 해석.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C37">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C37</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">51</bm:availableFromParagraph>
+    <bm:claimText>아가씨의 신뢰는 무조건적 친밀감이라기보다 말벗과 조언의 가능성에 연결된 것으로 읽을 수 있다.</bm:claimText>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/bookmate/data/white-nights/ch01/C38">
+    <rdf:type rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <rdfs:label xml:lang="ko">C38</rdfs:label>
+    <bm:inBook rdf:resource="https://example.org/bookmate/data/white-nights/ch01/book" />
+    <bm:availableFromChapter rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromChapter>
+    <bm:availableFromParagraph rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</bm:availableFromParagraph>
+    <bm:claimText>노인의 감정을 확신하지만 노인의 직접 발화는 없으므로 관계의 상호성은 단정할 수 없다는 해석.</bm:claimText>
+  </owl:NamedIndividual>
+</rdf:RDF>

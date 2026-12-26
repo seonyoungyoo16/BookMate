@@ -1,0 +1,342 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:sh="http://www.w3.org/ns/shacl#">
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#AssertionShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#inBook" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Book" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromChapter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#assertedBy" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Agent" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#subjectCharacter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Character" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#aboutClaim" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Claim" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#aboutEvent" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Event" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#hasStance" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Stance" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#evidenceMode" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#EvidenceMode" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#supportedBy" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#contextAllowedFor" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</sh:minCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Character" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#revisesPerspective" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#PerspectiveAssertion" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#EvidenceShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#inBook" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Book" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromChapter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#paragraphId" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#paragraphNumber" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#sourcePath" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#sourceBlob" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#EventShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#Event" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#inBook" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Book" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromChapter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#firstParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#lastParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#eventEvidence" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Evidence" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#participant" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Character" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#eventDescription" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#ClaimShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#Claim" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#inBook" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Book" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromChapter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#claimText" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#CharacterShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#Character" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#inBook" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Book" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromChapter" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#availableFromParagraph" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer" />
+        <sh:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minInclusive>
+        <sh:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">57</sh:maxInclusive>
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#repoCharacterId" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#graphId" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+      </sh:PropertyShape>
+    </sh:property>
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#selectable" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+        <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+  <sh:NodeShape rdf:about="https://example.org/bookmate/perspective#InterpretationShape">
+    <sh:targetClass rdf:resource="https://example.org/bookmate/perspective#Interpretation" />
+    <sh:property>
+      <sh:PropertyShape>
+        <sh:path rdf:resource="https://example.org/bookmate/perspective#contextAllowedFor" />
+        <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</sh:minCount>
+        <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</sh:maxCount>
+        <sh:class rdf:resource="https://example.org/bookmate/perspective#Character" />
+      </sh:PropertyShape>
+    </sh:property>
+  </sh:NodeShape>
+</rdf:RDF>

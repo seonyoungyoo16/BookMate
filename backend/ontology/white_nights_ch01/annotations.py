@@ -1,0 +1,81 @@
+"""Hand-curated first-night annotation draft; no text beyond chapter 1."""
+# Narrative presentation order – retrospection is deliberately not treated as story time.
+# id, first paragraph, last paragraph, neutral description, participants, relation cards
+EVENTS = [
+("E01",1,4,"몽상가는 도시 사람들이 여름 별장으로 떠나는 모습을 서술하고 자신의 고독을 돌아본다.",["dreamer","old-man-fontanka"],[1,2,3]),
+("E02",5,7,"도시 밖 산책에서 기분이 밝아지고 자연의 변화에 대한 비유를 한다.",["dreamer"],[4]),
+("E03",8,10,"귀갓길 운하에서 울고 있는 아가씨를 보고 다가가려 하지만 그녀가 피한다.",["dreamer","nastenka"],[5]),
+("E04",11,12,"낯선 신사가 아가씨를 뒤쫓고 몽상가가 개입하자 신사가 물러난다.",["dreamer","nastenka","obtrusive-gentleman"],[6,7]),
+("E05",13,19,"몽상가가 팔을 내주고 아가씨가 동행하며 앞서 피한 이유와 그의 떨림을 이야기한다.",["dreamer","nastenka"],[8]),
+("E06",20,28,"몽상가가 수줍음과 고독을 고백하고 아가씨는 처음에는 호의적이지만 기회라는 표현에 반문한다.",["dreamer","nastenka"],[9]),
+("E07",29,33,"몽상가는 꿈속 이상적 만남을 설명하고 아가씨는 조언하며 다가온 이유를 묻는다.",["dreamer","nastenka"],[]),
+("E08",34,37,"몽상가는 개입을 의무 및 연민으로 설명하고 아가씨는 고마움과 판단을 말한다.",["dreamer","nastenka"],[]),
+("E09",38,42,"헤어질 무렵 몽상가는 다시 만나고 싶다고 하고 아가씨는 그의 조급함을 지적한다.",["dreamer","nastenka"],[]),
+("E10",43,46,"아가씨는 자신의 용무로 다시 올 예정이라며 우정과 비연애를 조건으로 제시하고 몽상가는 맹세한다.",["dreamer","nastenka"],[10]),
+("E11",47,51,"아가씨는 조언자가 없다고 밝히고 신뢰를 표현하되 어떤 비밀인지는 다음 기회로 미룬다.",["dreamer","nastenka"],[]),
+("E12",52,57,"더 이야기하기로 하고 헤어진 뒤 몽상가는 기뻐하며 밤새 걷는다.",["dreamer","nastenka"],[11]),
+]
+# id, assertion class, attributed agent, subject (about whom), event, proposition id,
+# stance, mode, concise claim (stable proposition text), supporting paragraph IDs,
+# explicitly allowed character-context recipients, previous assertion (if warranted).
+# DirectSpeech = narrated dialogue, NarratedSelf = narrator's own report,
+# NarratedObservation = narrator's observation, Inference = analyst only.
+A = [
+("A01","EmotionReport","dreamer","dreamer","E01","C01","Supports","NarratedSelf","사람들이 떠나는 때 몽상가는 고독과 침울함을 느낀다.",[1,4],["dreamer"],None),
+("A02","CharacterBelief","dreamer","dreamer","E01","C02","Supports","NarratedSelf","도시 사람들이 자신을 버리고 떠나는 듯하다고 몽상가는 느낀다.",[1,4],["dreamer"],None),
+("A03","CharacterBelief","dreamer","old-man-fontanka","E01","C03","Supports","NarratedSelf","몽상가는 자신이 나타나지 않으면 노인이 아쉬워하리라고 믿는다.",[1],["dreamer"],None),
+("A04","NarratorReport","dreamer","dreamer","E01","C04","Supports","NarratedSelf","몽상가는 집들을 친근한 대상처럼 의인화한다.",[2,3],["dreamer"],None),
+("A05","EmotionReport","dreamer","dreamer","E02","C05","Supports","NarratedSelf","도시 밖 산책으로 몽상가의 기분이 밝아진다.",[5,7],["dreamer"],None),
+("A06","CharacterBelief","dreamer","nastenka","E03","C06","Supports","NarratedObservation","운하의 아가씨가 울고 있다고 몽상가는 판단한다.",[9,10],["dreamer"],None),
+("A07","EmotionReport","dreamer","dreamer","E03","C07","Supports","NarratedSelf","울음소리를 듣자 몽상가는 마음이 아프고 다가가는 일을 망설인다.",[10],["dreamer"],None),
+("A08","NarratorReport","dreamer","nastenka","E04","C08","Supports","NarratedObservation","신사가 아가씨를 추격했다는 몽상가의 서술.",[11,12],["dreamer","nastenka"],None),
+("A09","NarratorReport","dreamer","dreamer","E04","C09","Supports","NarratedObservation","몽상가가 개입하자 신사가 물러났다는 서술.",[12],["dreamer","nastenka"],None),
+("A10","NarratorReport","dreamer","nastenka","E05","C10","Supports","NarratedObservation","아가씨가 팔을 잡을 때 떨고 있었다고 몽상가는 서술한다.",[14],["dreamer","nastenka"],None),
+("A11","CharacterBelief","dreamer","nastenka","E05","C11","Uncertain","NarratedSelf","아가씨 눈물의 원인이 최근의 공포인지 이전의 슬픔인지.",[15],["dreamer"],None),
+("A12","CharacterStatement","nastenka","dreamer","E05","C12","Uncertain","DirectSpeech","아가씨는 몽상가를 믿을 수 있다고 판단한다.",[17,19],["nastenka","dreamer"],None),
+("A13","EmotionReport","dreamer","dreamer","E06","C13","Supports","DirectSpeech","몽상가는 여성 앞에서 수줍고 동요한다고 말한다.",[20,22],["dreamer","nastenka"],None),
+("A14","CharacterStatement","nastenka","dreamer","E06","C14","Supports","DirectSpeech","아가씨는 몽상가의 수줍음이 좋다고 말하고 집까지 동행을 허용한다.",[23],["dreamer","nastenka"],None),
+("A15","CharacterStatement","nastenka","dreamer","E06","C15","Supports","DirectSpeech","아가씨는 몽상가의 기회라는 표현이 좋지 않다고 반응한다.",[24,25],["dreamer","nastenka"],None),
+("A16","DesireReport","dreamer","dreamer","E06","C16","Supports","DirectSpeech","몽상가는 누군가에게 호감을 얻고 만나기를 바란다고 인정한다.",[26,27,28],["dreamer","nastenka"],None),
+("A17","DesireReport","dreamer","dreamer","E07","C17","Supports","DirectSpeech","몽상가는 이상적 만남을 꿈꾸며 거절당하지 않고 다정한 몇 마디를 듣고 싶다고 설명한다.",[29,30],["dreamer","nastenka"],None),
+("A18","CharacterStatement","nastenka","dreamer","E07","C18","Supports","DirectSpeech","아가씨는 몽상가가 스스로의 적이 되고 있다고 말하며 더 단순하게 접근하라고 조언한다.",[31],["dreamer","nastenka"],None),
+("A19","CharacterStatement","nastenka","dreamer","E07","C19","Uncertain","DirectSpeech","모든 낯선 여성도 자기처럼 받아줄지에 대해 아가씨는 말하면서 스스로의 일반화를 수정한다.",[31],["dreamer","nastenka"],None),
+("A20","CharacterStatement","dreamer","dreamer","E08","C20","Supports","DirectSpeech","몽상가는 신사를 막은 이유를 밤에 혼자인 아가씨를 돕는 의무라고 설명한다.",[34],["dreamer","nastenka"],None),
+("A21","CharacterStatement","dreamer","dreamer","E08","C21","Supports","DirectSpeech","몽상가는 처음 다가간 이유를 울음에 마음 아팠던 형제 같은 연민이라고 설명한다.",[35,36],["dreamer","nastenka"],None),
+("A22","CharacterStatement","nastenka","dreamer","E08","C22","Supports","DirectSpeech","아가씨는 몽상가에 대한 판단이 틀리지 않아 기쁘다고 말하며 감사를 표한다.",[37],["dreamer","nastenka"],None),
+("A23","DesireReport","dreamer","dreamer","E09","C23","Supports","DirectSpeech","몽상가는 다음 날 다시 만나고 싶고 이 만남을 기억하고 싶다고 말한다.",[38,40,42],["dreamer","nastenka"],None),
+("A24","CharacterStatement","nastenka","dreamer","E09","C24","Supports","DirectSpeech","아가씨는 몽상가가 조급하고 거의 강요하는 듯하다고 말한다.",[39,41],["dreamer","nastenka"],None),
+("A25","CharacterBelief","dreamer","nastenka","E09","C25","Uncertain","DirectSpeech","아가씨가 기억 때문에 울었을 가능성을 몽상가가 추측한다.",[42],["dreamer","nastenka"],None),
+("A26","CharacterStatement","nastenka","nastenka","E10","C26","Supports","DirectSpeech","아가씨는 다음 날 같은 장소에 갈 자기 용무가 있으며 그와의 재회를 개의치 않는다고 말한다.",[43],["dreamer","nastenka"],None),
+("A27","DesireReport","nastenka","nastenka","E10","C27","Supports","DirectSpeech","아가씨는 우정을 원하며 몽상가가 자신에게 사랑에 빠지지 않을 것을 조건으로 제시한다.",[43,45],["dreamer","nastenka"],None),
+("A28","CharacterStatement","dreamer","dreamer","E10","C28","Supports","DirectSpeech","몽상가는 조건을 받아들이겠다고 말하고 맹세한다.",[44,45,46],["dreamer","nastenka"],None),
+("A29","CharacterStatement","nastenka","nastenka","E11","C29","Supports","DirectSpeech","아가씨는 이야기하거나 조언을 구할 사람이 없다고 말한다.",[47],["dreamer","nastenka"],None),
+("A30","CharacterStatement","nastenka","dreamer","E11","C12","Supports","DirectSpeech","아가씨는 몽상가를 믿을 수 있다고 판단한다.",[47,49],["dreamer","nastenka"],"A12"),
+("A31","CharacterBelief","nastenka","dreamer","E11","C31","Supports","DirectSpeech","아가씨는 몽상가의 형제 같은 연민이라는 말을 듣고 속내를 털어놓을 수도 있겠다고 생각했다고 말한다.",[49],["dreamer","nastenka"],None),
+("A32","CharacterStatement","nastenka","nastenka","E11","C32","Uncertain","DirectSpeech","아가씨는 비밀을 다음 날 말할 수도 있고 아닐 수도 있다고 한다.",[50,51],["dreamer","nastenka"],None),
+("A33","EmotionReport","dreamer","dreamer","E12","C33","Supports","DirectSpeech","몽상가는 만남을 기적처럼 여기며 자신을 행복하게 해 주었다고 말한다.",[52],["dreamer","nastenka"],None),
+("A34","CharacterStatement","nastenka","dreamer","E12","C34","Supports","DirectSpeech","아가씨는 다음 만남에서 몽상가가 먼저 자신을 이야기하는 데 동의한다.",[52,53,54],["dreamer","nastenka"],None),
+("A35","EmotionReport","dreamer","dreamer","E12","C35","Supports","NarratedSelf","헤어진 뒤 몽상가는 행복해서 밤새 걷는다.",[57],["dreamer"],None),
+("A36","Interpretation","analyst","dreamer","E10","C36","Supports","Inference","두 사람은 재회를 원하지만 몽상가는 특별한 만남에 대한 기대가 크고 아가씨는 우정과 경계를 분명히 한다는 해석.",[38,42,43,45],[],None),
+("A37","Interpretation","analyst","nastenka","E11","C37","Supports","Inference","아가씨의 신뢰는 무조건적 친밀감이라기보다 말벗과 조언의 가능성에 연결된 것으로 읽을 수 있다.",[45,47,49,51],[],None),
+("A38","Interpretation","analyst","dreamer","E01","C38","Supports","Inference","노인의 감정을 확신하지만 노인의 직접 발화는 없으므로 관계의 상호성은 단정할 수 없다는 해석.",[1],[],None),
+]
+# label and internal IDs follow repo. Girl's public name must not reveal identity.
+CHARACTERS = [
+("dreamer","몽상가","narrator",1,True),
+("nastenka","운하의 아가씨","nastenka",9,True),
+("old-man-fontanka","노인","old-man-fontanka",1,False),
+("obtrusive-gentleman","불청객 신사","obtrusive-gentleman",11,False),
+]
+# source graph entries with questionable labels; graph direction follows speaker, not objective fact.
+AUDIT = [
+("frontend graph at [1,1] / WN-REL-01-002","상호 관심 단정","노인이 따뜻한 관심을 품는다는 부분은 몽상가의 판단이다. 노인 자신의 믿음으로 저장하지 않음.",["WN-01-001"]),
+("frontend graph at [1,9]","운하 발견과 뒤따름","발견은 009, 뒤따름은 010에 서술되어 발표 순서를 분리함.",["WN-01-009","WN-01-010"]),
+("frontend graph at [1,22]","여성에게 처음 말을 걸었다는 표현","본인의 경험 부족에 대한 발화로 유지. 030에서 하숙집 여성을 만났다는 예외를 언급.",["WN-01-020","WN-01-022","WN-01-030"]),
+("frontend graph at [1,36]","아가씨 → 몽상가 방향으로 형제 같은 연민 표현","실제 연민 발화자는 몽상가. A21로 모델링.",["WN-01-035","WN-01-036"]),
+("frontend graph at [1,37]","몽상가 → 아가씨 방향으로 손잡음","아가씨가 그의 손을 눌렀다고 서술. A22는 아가씨의 발화.",["WN-01-037"]),
+("frontend graph at [1,43] / WN-REL-01-010","단순한 약속","아가씨는 자신의 용무가 먼저이며 약속으로 오해하지 말라고 함. A26/A27 분리.",["WN-01-043","WN-01-045"]),
+("frontend graph at [1,49]","몽상가 → 아가씨 방향으로 신뢰 표현","실제 발화자는 아가씨. A30/A31로 모델링.",["WN-01-049"]),
+("frontend graph at [1,51]","상호 약속으로 단정","아가씨는 비밀을 말할 수도 아닐 수도 있다고 함. A32로 불확실성 보존.",["WN-01-051"]),
+("book.json / graph","마트로나 최초 등장 4장","첫째 밤 004에서 이름이 언급된다. 기존 선택 UX를 바꾸지 않고 v0.1 등장/대화 노드에서는 제외. E01에 배경만 포함.",["WN-01-004"]),
+]
