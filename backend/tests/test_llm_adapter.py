@@ -59,3 +59,12 @@ def test_router_passes_setting_to_adapter(monkeypatch, limit):
     llm.complete(MESSAGES)
 
     assert completions.calls[0]["max_tokens"] == limit
+
+
+def test_schema_is_sent_as_json_schema_format():
+    llm, completions = make_llm()
+    schema = {"type": "object", "properties": {"reply": {"type": "string"}}, "required": ["reply"]}
+
+    llm.complete(MESSAGES, json_mode=True, schema=schema)
+
+    assert completions.calls[0]["response_format"] == {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema}}
