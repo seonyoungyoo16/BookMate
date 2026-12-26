@@ -439,6 +439,7 @@ body {
 .panel-tab.is-active { color: var(--text); font-weight: 700; }
 .panel-tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
 .tab-count { padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--ok-text); font-size: 11.5px; font-weight: 700; }
+.panel-resizer { display: none; }
 .panel-fold {
   display: inline-flex;
   align-self: center;
@@ -669,6 +670,54 @@ body {
    4) 반응형
    ============================================================ */
 @media (min-width: 1280px) {
+  /* 끌어서 정한 너비. 창이 좁아져도 대화가 480px 아래로 줄지 않는다(panelWidth.ts 와 같은 값). */
+  .app.is-sized {
+    --thread-w: 1080px;
+    grid-template-columns: 300px minmax(0, 1fr) clamp(320px, var(--panel-w), calc(100vw - 780px));
+  }
+  /* 좁혀도 탭 글자는 한 줄로 두고 검색 범위 표시만 줄인다. */
+  .main-tab, .panel-tab { flex: none; white-space: nowrap; }
+  .main-bar .scope-chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel-toggle { flex: none; }
+  .app.is-sized .panel { container-type: inline-size; }
+  .panel-resizer {
+    grid-area: panel;
+    justify-self: start;
+    position: relative;
+    z-index: 6;
+    display: block;
+    width: 12px;
+    margin-left: -3px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .panel-resizer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1px;
+    width: 3px;
+    background: transparent;
+    transition: background 0.15s;
+  }
+  .panel-resizer::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 5px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition: background 0.15s;
+  }
+  .panel-resizer:hover::before, .panel-resizer:focus-visible::before, .panel-resizer.is-dragging::before,
+  .panel-resizer:hover::after, .panel-resizer:focus-visible::after, .panel-resizer.is-dragging::after { background: var(--accent); }
+  .panel-resizer:focus-visible { outline: none; }
+  .app:has(.panel-resizer.is-dragging) { cursor: col-resize; user-select: none; }
+
   /* 접으면 남는 폭을 대화와 관계도가 쓴다. */
   .app.is-folded { --thread-w: 1080px; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: "top top" "side main"; }
   .app.is-folded .main { border-right: 0; }
@@ -676,6 +725,12 @@ body {
   .app.is-folded .relations { max-width: none; }
   .app.is-folded .people { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
   .app.is-folded .panel-toggle { display: inline-flex; }
+}
+
+/* 패널을 좁히면 안쪽 여백과 탭 간격을 줄여 문장이 쓸 폭을 남긴다. */
+@container (max-width: 420px) {
+  .panel-tabs, .panel-body { padding-inline: 16px; }
+  .panel-tab { padding: 0 8px; }
 }
 
 @media (max-width: 1279px) {
