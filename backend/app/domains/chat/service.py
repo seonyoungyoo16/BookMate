@@ -93,7 +93,7 @@ GROUP_PROMPT = """
 
 [단체 대화]
 - 지금은 독자와 {others}이(가) 함께 있는 단체 대화입니다. 당신은 '{character_name}'로서만 말합니다.
-- 대화 기록의 "이름: 말"은 누가 한 말인지 표시한 것입니다. reply 에는 이름표를 붙이지 마세요.
+- [지금까지 나눈 말]의 "이름: 말"은 누가 한 말인지 표시한 것입니다. reply 에는 이름표를 붙이지 마세요.
 - 방금 다른 인물이 한 말이 있으면 그 말에 자연스럽게 반응하며 이어 가세요.
 - reply 는 2~4문장으로 짧게 하고, 선택된 장 밖의 일은 말하지 않습니다."""
 
@@ -405,7 +405,7 @@ def _find_speakers(book: dict, character_ids: list[str], last_chapter: int) -> l
 
 
 def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[dict]:
-    """한 인물의 프롬프트: 페르소나(+단체 규칙), 이름표 붙은 기록, 근거·질문, 이번 차례에 앞 인물들이 한 말."""
+    """한 인물의 프롬프트: 페르소나(+단체 규칙), 근거, 이름표 붙은 지난 말, 질문, 이번 차례에 앞 인물들이 한 말."""
     group = len(turn.speakers) > 1
     system = SYSTEM_PROMPT.format(
         book_title=turn.book["title"],
@@ -421,21 +421,26 @@ def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[
     if group:
         others = ", ".join(item["name"] for item in turn.speakers if item is not character)
         system += GROUP_PROMPT.format(others=others, character_name=character["name"])
-    messages = [{"role": "system", "content": system}]
-    for message in turn.history:
-        if message.role == "user":
-            messages.append({"role": "user", "content": message.content})
-            continue
-        name = _speaker_name(message) if group else None
-        messages.append({"role": "assistant", "content": f"{name}: {message.content}" if name else message.content})
     context = turn.perspectives.get(character["id"])
     evidence = _without_unseen(turn.evidence, context.unseen_paragraph_ids) if context else turn.evidence
-    content = _question_with_passages(turn.question, evidence, _perspective_note(turn, character))
+    notes = [_perspective_note(turn, character), _past_talk(turn.history, group)]
+    content = _question_with_passages(turn.question, evidence, "\n\n".join(note for note in notes if note))
     said = [f"{speaker['name']}: {answer['reply']}" for speaker, answer in zip(turn.speakers, answers)]
     if said:
         content += "\n\n[방금 다른 인물들이 한 말]\n" + "\n".join(said)
-    messages.append({"role": "user", "content": content})
-    return messages
+    return [{"role": "system", "content": system}, {"role": "user", "content": content}]
+
+
+def _past_talk(history: list[Message], group: bool) -> str:
+    """앞서 나눈 말을 질문 앞에 붙일 글로 옮긴다.
+
+    assistant 메시지로 넘기면 작은 모델이 새 질문에 답하지 않고 자기 앞 답을 그대로 베끼거나 빈 JSON 을 냈다.
+    """
+    lines = []
+    for message in history:
+        name = "독자" if message.role == "user" else (group and _speaker_name(message)) or "당신"
+        lines.append(f"{name}: {message.content}")
+    return "\n".join(["[지금까지 나눈 말]", *lines]) if lines else ""
 
 
 def _without_unseen(evidence: list[Evidence], unseen: frozenset[str]) -> list[Evidence]:
