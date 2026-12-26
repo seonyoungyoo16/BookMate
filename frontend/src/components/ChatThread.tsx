@@ -6,7 +6,7 @@ import type { ChatResponse, ThreadItem } from "../types";
 const STATUS: Record<string, { label: string; tone: string }> = {
   answered: { label: "원문 근거 있음", tone: "ok" },
   insufficient_evidence: { label: "근거 부족", tone: "warn" },
-  out_of_scope: { label: "아직 읽지 않은 부분", tone: "wait" },
+  out_of_scope: { label: "아직 모르는 일", tone: "wait" },
 };
 
 interface Props {
