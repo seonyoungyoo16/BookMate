@@ -1,0 +1,8 @@
+PREFIX bm: <https://example.org/bookmate/perspective#>
+PREFIX wn: <https://example.org/bookmate/data/white-nights/ch01/>
+SELECT ?assertion ?inferredClass
+WHERE {
+  VALUES ?inferredClass { bm:EvidenceBackedBelief bm:PerspectiveRevision }
+  ?assertion a ?inferredClass .
+}
+ORDER BY ?inferredClass ?assertion

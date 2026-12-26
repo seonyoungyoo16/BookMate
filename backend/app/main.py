@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.db import Base, engine
 from app.domains.chat import models  # noqa: F401  (테이블 등록)
+from app.domains.chat.router import get_perspectives
 from app.domains.chat.router import router as chat_router
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ def create_tables(attempts: int = 10, delay: float = 2.0) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    get_perspectives()  # 온톨로지를 켰으면 여기서 한 번 읽고 검증한다
     yield
 
 

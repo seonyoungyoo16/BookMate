@@ -1,0 +1,38 @@
+# SPARQL 1.1. OWL-RL 추론을 마친 첫째 밤 그래프에서 실행한다.
+# 점검용 질의다. 서비스의 범위 검사(고른 장·찾은 근거)는 백엔드 어댑터가 따로 한다.
+# 장·문단 조건은 상수 대신 변수와 FILTER 로 둔다. 상수로 두면 RDFLib 이 이 조건들부터
+# 묶어 모든 노드의 곱집합을 만들어 끝나지 않는다.
+PREFIX bm: <https://example.org/bookmate/perspective#>
+PREFIX wn: <https://example.org/bookmate/data/white-nights/ch01/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?assertion ?speakerLabel ?subjectLabel ?claimText ?stance ?mode ?at ?paragraph
+WHERE {
+  VALUES (?book ?actor ?cutoff) { (wn:book wn:nastenka 57) }
+  ?assertion bm:contextAllowedFor ?actor .
+  ?assertion bm:inBook ?book ; bm:availableFromChapter ?ch ;
+     bm:availableFromParagraph ?at ; bm:evidenceMode ?mode ; bm:hasStance ?stance ;
+     bm:assertedBy ?speaker ; bm:subjectCharacter ?subject ;
+     bm:aboutClaim ?claim ; bm:supportedBy ?evidence .
+  ?actor bm:availableFromChapter ?actorCh ; bm:availableFromParagraph ?actorAt .
+  ?claim bm:availableFromChapter ?claimCh ; bm:availableFromParagraph ?claimAt ; bm:claimText ?claimText .
+  ?speaker bm:availableFromChapter ?speakerCh ; bm:availableFromParagraph ?speakerAt ; rdfs:label ?speakerLabel .
+  ?subject bm:availableFromChapter ?subjectCh ; bm:availableFromParagraph ?subjectAt ; rdfs:label ?subjectLabel .
+  ?evidence bm:paragraphId ?paragraph .
+  FILTER (?ch=1 && ?actorCh=1 && ?claimCh=1 && ?speakerCh=1 && ?subjectCh=1)
+  FILTER (?at<=?cutoff && ?actorAt<=?cutoff && ?claimAt<=?cutoff &&
+          ?speakerAt<=?cutoff && ?subjectAt<=?cutoff && ?mode!=bm:Inference)
+  # 근거가 하나라도 범위 밖이면 진술 전체를 뺀다.
+  FILTER NOT EXISTS {
+    ?assertion bm:supportedBy ?e .
+    ?e bm:availableFromChapter ?ec ; bm:availableFromParagraph ?ep .
+    FILTER (?ec!=1 || ?ep>?cutoff)
+  }
+  # 범위 안에 나중 관점이 있으면 이전 관점을 뺀다.
+  FILTER NOT EXISTS {
+    ?new bm:revisesPerspective ?assertion .
+    ?new bm:contextAllowedFor ?actor ; bm:availableFromChapter ?nc ;
+        bm:availableFromParagraph ?np ; bm:assertedBy ?speaker ; bm:aboutClaim ?claim .
+    FILTER (?nc=1 && ?np<=?cutoff && ?np>?at)
+  }
+}
+ORDER BY ?at ?assertion ?paragraph

@@ -1,5 +1,7 @@
 """대화 HTTP 엔드포인트(/api 아래). main 이 include 한다."""
 import json
+import logging
+from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -10,7 +12,8 @@ from app.db import get_db
 from app.domains.chat import service
 from app.domains.chat.adapters.autorag import AutoRagIndex, AutoRagSearch
 from app.domains.chat.adapters.llm import OpenAiLlm
-from app.domains.chat.ports import IndexPort, LlmPort, SearchPort
+from app.domains.chat.adapters.ontology import OntologyError, load_perspectives
+from app.domains.chat.ports import IndexPort, LlmPort, PerspectivePort, SearchPort
 from app.domains.chat.schemas import (
     ChapterResponse,
     ChatRequest,
@@ -20,6 +23,7 @@ from app.domains.chat.schemas import (
     RefreshResponse,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -43,6 +47,21 @@ def get_llm() -> LlmPort:
         settings.llm_extra_body,
         max_tokens=settings.llm_max_tokens,
     )
+
+
+@lru_cache(maxsize=1)
+def _load_perspectives(corpus_dir: str) -> PerspectivePort | None:
+    """온톨로지를 한 번만 읽는다. 쓸 수 없으면 이유만 남기고 기존 검색으로 답하게 None 을 돌려준다."""
+    try:
+        return load_perspectives(corpus_dir)
+    except OntologyError as exc:
+        logger.warning("인물 관점 온톨로지를 쓰지 않습니다: %s", exc)
+        return None
+
+
+def get_perspectives() -> PerspectivePort | None:
+    """ONTOLOGY_ENABLED 가 꺼져 있으면 None. main 이 시작할 때도 불러 첫 질문이 느려지지 않게 한다."""
+    return _load_perspectives(settings.corpus_dir) if settings.ontology_enabled else None
 
 
 @router.get("/health")
@@ -88,9 +107,10 @@ def chat(
     books: list[dict] = Depends(get_books),
     search: SearchPort = Depends(get_search),
     llm: LlmPort = Depends(get_llm),
+    perspectives: PerspectivePort | None = Depends(get_perspectives),
 ):
     try:
-        return service.chat(db, request, books, search, llm)
+        return service.chat(db, request, books, search, llm, perspectives)
     except service.InvalidChatRequest as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except service.UpstreamFailure as exc:
@@ -104,13 +124,14 @@ def chat_stream(
     books: list[dict] = Depends(get_books),
     search: SearchPort = Depends(get_search),
     llm: LlmPort = Depends(get_llm),
+    perspectives: PerspectivePort | None = Depends(get_perspectives),
 ):
     """답변을 SSE 로 흘려보낸다. 이벤트 순서: trace → (단체면 인물마다 speaker) delta 반복 → done (실패하면 error)."""
 
     def events():
         # 의존성 정리 시점과 무관하게, 스트림이 끝날 때 세션을 닫는다.
         try:
-            for event in service.chat_stream(db, request, books, search, llm):
+            for event in service.chat_stream(db, request, books, search, llm, perspectives):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         finally:
             db.close()
