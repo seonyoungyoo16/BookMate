@@ -11,6 +11,7 @@ from app.config import settings
 from app.db import get_db
 from app.domains.chat import service
 from app.domains.chat.adapters.autorag import AutoRagIndex, AutoRagSearch
+from app.domains.chat.adapters.knowledge import CombinedPerspectives, load_knowledge
 from app.domains.chat.adapters.llm import OpenAiLlm
 from app.domains.chat.adapters.ontology import OntologyError, load_perspectives
 from app.domains.chat.ports import IndexPort, LlmPort, PerspectivePort, SearchPort
@@ -51,12 +52,14 @@ def get_llm() -> LlmPort:
 
 @lru_cache(maxsize=1)
 def _load_perspectives(corpus_dir: str) -> PerspectivePort | None:
-    """온톨로지를 한 번만 읽는다. 쓸 수 없으면 이유만 남기고 기존 검색으로 답하게 None 을 돌려준다."""
-    try:
-        return load_perspectives(corpus_dir)
-    except OntologyError as exc:
-        logger.warning("인물 관점 온톨로지를 쓰지 않습니다: %s", exc)
-        return None
+    """온톨로지와 문단별 표를 한 번만 읽는다. 못 읽은 것은 이유만 남기고 빼며, 둘 다 못 읽으면 None(기존 검색)."""
+    ports: list[PerspectivePort] = []
+    for load in (load_perspectives, load_knowledge):
+        try:
+            ports.append(load(corpus_dir))
+        except OntologyError as exc:
+            logger.warning("인물 관점 자료를 쓰지 않습니다: %s", exc)
+    return CombinedPerspectives(ports) if ports else None
 
 
 def get_perspectives() -> PerspectivePort | None:

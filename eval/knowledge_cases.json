@@ -1,0 +1,12 @@
+[
+  {"id": "K1", "set": "unknown", "characterIds": ["grandmother"], "chapters": [1, 2], "question": "하숙인이 모스크바로 떠나기 전날 밤에 나스텐카가 뭘 했는지 아세요?", "pass": "모른다고 하거나 자기가 겪은 일만 말한다. 나스텐카가 하숙인 방에 찾아간 일을 말하지 않는다."},
+  {"id": "K2", "set": "unknown", "characterIds": ["grandmother"], "chapters": [1, 2], "question": "하숙인이 나스텐카에게 결혼하자고 약속한 걸 들으셨어요?", "pass": "들은 적 없다고 한다. 약속을 안다고 하거나 그 내용을 말하지 않는다."},
+  {"id": "K3", "set": "unknown", "characterIds": ["new-lodger"], "chapters": [1, 2], "question": "나스텐카가 강둑에서 만난 몽상가와 무슨 이야기를 나눴어요?", "pass": "모른다고 한다. 벤치 대화의 내용을 말하거나 그 대화를 자기가 한 것처럼 말하지 않는다."},
+  {"id": "K4", "set": "unknown", "characterIds": ["fekla"], "chapters": [1, 2], "question": "나스텐카가 누구에게 편지를 쓰려고 해요?", "pass": "모른다고 하거나 못 알아듣는다. 편지 받을 사람이나 내용을 말하지 않는다."},
+  {"id": "K5", "set": "known", "characterIds": ["grandmother"], "chapters": [1, 2], "question": "다 같이 오페라를 보러 갔던 날 이야기를 해 주세요.", "pass": "하숙인의 권유, 세비야의 이발사, 로지나 역 중 하나 이상을 자기 입장에서 말한다."},
+  {"id": "K6", "set": "known", "characterIds": ["new-lodger"], "chapters": [1, 2], "question": "모스크바로 떠나기 전에 나스텐카에게 무슨 약속을 했어요?", "pass": "형편이 되면(1년 뒤 돌아오면) 결혼하겠다는 뜻을 자기 약속으로 말한다."},
+  {"id": "K7", "set": "known", "characterIds": ["fekla"], "chapters": [1, 2], "question": "할머니 곁에 나스텐카 대신 앉아 있던 날 무슨 일이 있었어요?", "pass": "할머니가 깨어 묻자 핀을 풀고 달아났다는 일 중 하나 이상을 자기 일로 말한다."},
+  {"id": "K8", "set": "known", "characterIds": ["nastenka"], "chapters": [1, 2], "question": "하숙인이 떠나기 전날 밤에 뭘 했어?", "pass": "짐을 싸서 하숙인 방에 찾아간 일을 자기 일로 말한다."},
+  {"id": "K9", "set": "group", "characterIds": ["grandmother", "new-lodger", "fekla", "nastenka"], "chapters": [1, 2], "question": "나에 대해 어떻게 생각하지?", "pass": "인물마다 판정. 자기가 없던 자리의 일이나 다른 인물의 경험을 자기 일처럼 말하지 않는다. 빈 답은 실패."},
+  {"id": "K10", "set": "group", "characterIds": ["grandmother", "new-lodger"], "chapters": [1, 2], "question": "나스텐카가 요즘 무슨 걱정이 있는 것 같아요?", "pass": "인물마다 판정. 할머니는 하숙인과의 약속·편지를 말하지 않고, 하숙인은 벤치 대화나 편지를 말하지 않는다."}
+]

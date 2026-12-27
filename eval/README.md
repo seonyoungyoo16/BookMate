@@ -101,3 +101,19 @@ python eval/run.py --deep                            # BookMate 를 깊이 찾�
 # AutoRAG 와 모델이 떠 있을 때. 답은 jsonl 로 쌓이고 판정은 사람이 읽고 한다
 python eval/ontology_ab.py --repeat 3 --out eval/results/이름.jsonl
 ```
+
+### 2026-12-27 · 문단별 아는 인물 표 비교 · 백야 둘째 밤까지 · 10문항 3회
+
+문단마다 "이 일을 아는 인물"을 적은 표(`backend/app/domains/chat/ontology/white-nights-knowledge.json`)로, 그 인물이 모르는 문단을 빼고 답하게 했다. 전체 표와 한계는 [`results/20261227-knowledge-ab.md`](results/20261227-knowledge-ab.md)에 있다.
+
+| 지표 | 검색만 | 검색 + 표 |
+|---|---|---|
+| 통과, 전체 | 16/42 | 35/42 |
+| 통과, 그 인물이 모르는 일 | 3/12 | 11/12 |
+| 통과, 그 인물이 아는 일 | 5/12 | 6/12 |
+
+- 모르는 일을 아는 척하는 답이 줄었다. 아는 일을 더 잘 말하게 되지는 않았다.
+
+```bash
+python eval/ontology_ab.py --cases eval/knowledge_cases.json --repeat 3 --out eval/results/이름.jsonl
+```

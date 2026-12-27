@@ -1,4 +1,4 @@
-"""백야 첫째 밤에서 기존 검색(rag)과 검색+인물 관점 온톨로지(ontology)의 실제 답을 비교한다.
+"""백야에서 기존 검색(rag)과 검색+인물 관점 자료(ontology: 온톨로지, 문단별 아는 인물 표)의 실제 답을 비교한다.
 
 질문마다 검색은 한 번만 하고, 같은 근거·모델·설정으로 두 방식의 답을 번갈아 만든다. 답은 서비스 코드(service)를
 그대로 거친다. 실행 방법과 채점 기준은 eval/README.md 참고.
@@ -22,6 +22,7 @@ from app.config import settings  # noqa: E402
 from app.db import Base  # noqa: E402
 from app.domains.chat import service  # noqa: E402
 from app.domains.chat.adapters.autorag import AutoRagSearch  # noqa: E402
+from app.domains.chat.adapters.knowledge import CombinedPerspectives, load_knowledge  # noqa: E402
 from app.domains.chat.adapters.llm import OpenAiLlm  # noqa: E402
 from app.domains.chat.adapters.ontology import load_perspectives  # noqa: E402
 from app.domains.chat.schemas import ChatRequest  # noqa: E402
@@ -78,7 +79,7 @@ def main() -> None:
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine)
     corpus = str(ROOT / "corpus")
-    books, port = service.load_books(corpus), load_perspectives(corpus)
+    books, port = service.load_books(corpus), CombinedPerspectives([load_perspectives(corpus), load_knowledge(corpus)])
     search = AutoRagSearch(settings.autorag_url)
     llm = CountingLlm(
         settings.openai_api_key, settings.openai_base_url, settings.chat_model, settings.llm_extra_body,
@@ -106,6 +107,7 @@ def main() -> None:
                             "perspectives": {
                                 key: [item.claim for item in value.perspectives] for key, value in contexts.items()
                             } if system == "ontology" else {},
+                            "note": next((s["detail"] for s in turn.trace if s["step"] == "perspective"), "") if system == "ontology" else "",
                             **ask(turn, llm),
                         }
                         out.write(json.dumps(row, ensure_ascii=False) + "\n")

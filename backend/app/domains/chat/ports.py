@@ -65,6 +65,10 @@ class PerspectivePort(Protocol):
         """
         ...
 
+    def locate(self, book_id: str, chapter: int, text: str) -> str | None:
+        """문단 번호 없이 중간부터 잘린 발췌가 어느 문단인지 찾는다. 알 수 없으면 None."""
+        ...
+
 
 class IndexPort(Protocol):
     def status(self) -> dict:
