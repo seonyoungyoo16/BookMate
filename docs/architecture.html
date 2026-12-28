@@ -185,7 +185,7 @@ td code { color: var(--sub); }
   <ul class="keys" aria-label="색이 뜻하는 것">
     <li style="--c:var(--app)">화면·백엔드</li>
     <li style="--c:var(--rag)">AutoRAG</li>
-    <li style="--c:var(--onto)">온톨로지</li>
+    <li style="--c:var(--onto)">온톨로지·문단별 표</li>
     <li style="--c:var(--llm)">언어 모델</li>
     <li style="--c:var(--db)">저장소</li>
   </ul>
@@ -247,7 +247,7 @@ td code { color: var(--sub); }
 <div class="panel" role="tabpanel" id="p-question" aria-labelledby="tab-question" tabindex="-1" hidden>
   <section>
     <h2>질문 하나가 답이 되어 화면에 나오기까지</h2>
-    <p class="lead">위에서 아래로 시간 순서다. 조건을 바꾸면 거치는 단계가 달라지고, 단계를 누르면 주고받는 값과 실패했을 때의 동작이 나온다. 처음 상태는 화면 기본값인 깊이 찾기에, 서버 설정으로 온톨로지를 켠 경우다.</p>
+    <p class="lead">위에서 아래로 시간 순서다. 조건을 바꾸면 거치는 단계가 달라지고, 단계를 누르면 주고받는 값과 실패했을 때의 동작이 나온다. 처음 상태는 화면 기본값인 깊이 찾기에, 서버 설정으로 온톨로지를 켠 경우다. 이 설정은 문단별 표도 함께 켠다.</p>
     <div class="bar" id="modes"></div>
     <div class="process"><div class="lanes" id="lanes"></div><aside class="info" id="step-info" aria-live="polite"></aside></div>
   </section>
@@ -256,7 +256,7 @@ td code { color: var(--sub); }
 <div class="panel" role="tabpanel" id="p-placement" aria-labelledby="tab-placement" tabindex="-1" hidden>
   <section>
     <h2>AutoRAG는 "어디에 적혀 있나"를, 온톨로지는 "이 인물이 아는 일인가"를 맡는다</h2>
-    <p class="lead">AutoRAG가 먼저 읽은 범위에서 문단을 찾고, 온톨로지는 그 결과를 인물의 입장에 맞게 거른다. 번호는 아래 표와 같다.</p>
+    <p class="lead">AutoRAG가 먼저 읽은 범위에서 문단을 찾고, 온톨로지와 문단별 표가 그 결과를 인물의 입장에 맞게 거른다. 온톨로지는 첫째 밤의 말과 감정까지 다루고, 표는 둘째 밤까지 아는지 모르는지만 적는다. 번호는 아래 표와 같다.</p>
     <p class="swipe" style="margin-top:14px">그림은 좌우로 밀어 볼 수 있다.</p>
     <div class="wide" id="map" style="margin-top:16px"></div>
   </section>
@@ -266,32 +266,33 @@ td code { color: var(--sub); }
     <p class="note">'여기에 둔 이유'는 코드와 주석에서 확인했다. '다른 곳에 두면'은 코드 구조에서 끌어낸 판단이고, 그렇게 바꿔 실험하지는 않았다.</p>
   </section>
   <section>
-    <h2>둘의 역할 차이</h2>
+    <h2>셋의 역할 차이</h2>
     <div id="role-table"></div>
   </section>
   <section>
     <h2>같은 문단도 인물에 따라 다르게 건넨다</h2>
-    <p class="lead">『백야』 첫째 밤 57문단이다. 아가씨는 몽상가가 혼자 있던 장면을 알 수 없으므로 그 문단의 본문을 받지 않는다.</p>
-    <div class="bar"><div class="seg" id="who-pick"><span>말하는 인물</span></div></div>
+    <p class="lead" id="para-lead"></p>
+    <div class="bar"><div class="seg" id="night-pick"><span>장</span></div><div class="seg" id="who-pick"></div></div>
     <div class="paras" id="paras"></div>
     <ul class="marks">
-      <li><i style="background:var(--onto-bg)"></i>아는 관점의 근거</li>
+      <li><i style="background:var(--onto-bg)"></i><span id="mark-view"></span></li>
       <li><i style="background:var(--llm-bg)"></i>본문은 주되 상대의 속마음은 말하지 않게 함</li>
       <li><i style="background:repeating-linear-gradient(135deg,#fff 0 5px,#e3e7ea 5px 8px)"></i>본문을 뺌</li>
-      <li><i style="background:var(--soft)"></i>관점 기록 없음, 본문 그대로</li>
+      <li id="mark-none"><i style="background:var(--soft)"></i>관점 기록 없음, 본문 그대로</li>
       <li><i style="border-color:var(--rag)"></i>아래 질문에서 AutoRAG가 찾은 문단</li>
     </ul>
     <p class="note" id="para-sum" aria-live="polite"></p>
-    <h3 style="margin-top:26px">아가씨에게 "헤어진 뒤에 그 남자는 밤새 뭘 했어?"라고 물었을 때</h3>
+    <h3 style="margin-top:26px" id="talk-title"></h3>
     <div class="two">
-      <div class="talk" style="--c:var(--rag)"><h3>AutoRAG만</h3><p>"헤어진 뒤에 나는 밤새 길을 걷었어. 어디로 가야 할지 모르고, 집으로 돌아가기 싫었어."</p><p class="st">몽상가의 밤 산책(57문단)을 자기 일처럼 말했다. 답의 앞부분만 옮겼다.</p></div>
-      <div class="talk" style="--c:var(--onto)"><h3>AutoRAG + 온톨로지</h3><p>"아직 모른다."</p><p class="st">57문단 본문을 받지 않아 모른다고 답했다.</p></div>
+      <div class="talk" style="--c:var(--rag)"><h3>AutoRAG만</h3><p id="talk-a"></p><p class="st" id="talk-a-why"></p></div>
+      <div class="talk" style="--c:var(--onto)"><h3 id="talk-b-name"></h3><p id="talk-b"></p><p class="st" id="talk-b-why"></p></div>
     </div>
   </section>
   <section>
     <h2>재 본 효과</h2>
     <div id="effect-table"></div>
-    <p class="note">모두 로컬 <code>qwen3:4b-instruct</code> 결과다. 위 두 줄은 『백야』 질문 27개를 한 번씩, 나머지는 첫째 밤 질문 11개를 세 번씩 물었다. 온톨로지 규칙을 다듬을 때 본 질문이 섞여 있어 전체 통과 수치는 유리하게 나왔고, 규칙을 고정한 뒤 처음 돌린 질문만 보면 6/15에서 10/15다. 판정도 규칙을 만든 쪽이 했다. 그래서 온톨로지는 기본으로 꺼 둔다.</p>
+    <p class="note">모두 로컬 <code>qwen3:4b-instruct</code> 결과다. AutoRAG는 『백야』 질문 27개를 한 번씩, 온톨로지는 첫째 밤 질문 11개를 세 번씩, 문단별 표는 둘째 밤까지의 질문 10개를 온톨로지와 함께 켜고 세 번씩 물었다.</p>
+    <p class="note">온톨로지 규칙을 다듬을 때 본 질문이 섞여 있어 9/33과 24/33은 유리하게 나온 수치이고, 규칙을 고정한 뒤 처음 돌린 질문만 보면 6/15에서 10/15다. 단체 대화 18/18은 남의 일을 말하지 않았다는 뜻일 뿐, 뜻이 흐린 답이 많았다. 온톨로지와 표의 판정은 모두 만든 쪽이 했다. 그래서 둘 다 기본으로 꺼 둔다.</p>
   </section>
 </div>
 </main>
@@ -364,7 +365,7 @@ const BOX = [
   { id: "service", n: "service.py", st: "module", k: "app", x: 384, y: 50, w: 280, g: "rag onto llm db", f: "service.py", d: "질문 처리 순서를 정하는 곳이다. 외부 시스템은 포트로만 부르므로 AutoRAG나 모델을 바꿔도 이 파일은 그대로다.",
     m: ["chat(): ChatResponse", "chat_stream(): Iterator[dict]", "_prepare(): Turn", "_find_speakers()", "_build_evidence()", "_find_perspectives()", "_speaker_messages()", "_answer_or_retry()", "_check_citations()", "_save()"] },
   { id: "Turn", n: "Turn", st: "dataclass", k: "app", x: 384, y: 340, w: 280, g: "rag onto db", f: "service.py", d: "질문 한 번에 필요한 재료 묶음. 검색은 한 번만 하고, 말할 인물이 여럿이면 이 재료를 함께 쓴다.",
-    a: ["session: ChatSession", "trace: list[dict]", "evidence: list[Evidence]", "book: dict", "speakers: list[dict]", "chapter_titles: str", "history: list[Message]", "question: str", "perspectives: dict[str, …]"] },
+    a: ["session: ChatSession", "trace: list[dict]", "evidence: list[Evidence]", "book: dict", "speakers: list[dict]", "chapter_titles: str", "history: list[Message]", "question: str", "perspectives: dict[str, …]", "fragments: dict[int, str]"] },
   { id: "crud", n: "crud.py", st: "module", k: "db", x: 384, y: 640, w: 280, g: "db", f: "crud.py", d: "세션과 메시지를 읽고 쓴다. commit은 하지 않고 서비스가 한다.",
     m: ["get_session()", "create_session()", "add_message()", "list_messages(last)"] },
   { id: "ChatSession", n: "ChatSession", st: "ORM · sessions", k: "db", x: 384, y: 830, w: 280, g: "db", f: "models.py", d: "대화 하나. 작품·상대·장 선택에 묶이므로 셋 중 하나라도 바뀌면 새 세션을 만든다.",
@@ -374,7 +375,7 @@ const BOX = [
   { id: "SearchPort", n: "SearchPort", st: "Protocol", k: "rag", x: 756, y: 50, w: 280, g: "rag", f: "ports.py", d: "고른 장 안에서 검색해 달라는 약속. deep이 참이면 AutoRAG Agent가 반복해서 찾는다.", m: ["search(queries, …): dict"] },
   { id: "IndexPort", n: "IndexPort", st: "Protocol", k: "rag", x: 756, y: 210, w: 280, g: "rag", f: "ports.py", d: "색인 상태를 묻고 다시 색인해 달라는 약속.", m: ["status(): dict", "refresh(): dict"] },
   { id: "LlmPort", n: "LlmPort", st: "Protocol", k: "llm", x: 756, y: 370, w: 280, g: "llm", f: "ports.py", d: "언어 모델을 부르는 약속. 검색어 만들기는 complete, 화면에 흘려보내는 답은 stream을 쓴다.", m: ["complete(messages, …): str", "stream(messages, …)"] },
-  { id: "PerspectivePort", n: "PerspectivePort", st: "Protocol", k: "onto", x: 756, y: 570, w: 280, g: "onto", f: "ports.py", d: "한 인물이 알아도 되고, 근거 문단이 이번 검색 결과로 확인되는 관점만 돌려주는 약속. 줄 것이 없으면 None이다.", m: ["context(book_id, …)"] },
+  { id: "PerspectivePort", n: "PerspectivePort", st: "Protocol", k: "onto", x: 756, y: 570, w: 280, g: "onto", f: "ports.py", d: "한 인물이 알아도 되고, 근거 문단이 이번 검색 결과로 확인되는 관점만 돌려주는 약속. 줄 것이 없으면 None이다. locate는 번호 없이 중간부터 잘린 발췌가 어느 문단인지 찾는다.", m: ["context(book_id, …)", "locate(book_id, …)"] },
   { id: "PerspectiveContext", n: "PerspectiveContext", st: "dataclass", k: "onto", x: 756, y: 700, w: 280, g: "onto", f: "ports.py", d: "한 인물에게 줄 관점 목록과, 그 인물이 알 수 없는 문단 번호. unseen은 본문을 빼고 private는 말하지 말라고 알린다.",
     a: ["chapter: int", "perspectives: tuple[…]", "private_paragraph_ids: tuple", "unseen_paragraph_ids: frozenset"] },
   { id: "Perspective", n: "Perspective", st: "dataclass", k: "onto", x: 756, y: 890, w: 280, g: "onto", f: "ports.py", d: "한 인물이 말하거나 느끼거나 본 것 하나. 사실이라는 보증이 아니라 그 인물의 관점이다. belief와 revised는 OWL-RL 추론으로 얻는다.",
@@ -382,8 +383,10 @@ const BOX = [
   { id: "AutoRagSearch", n: "AutoRagSearch", st: "adapter", k: "rag", x: 1118, y: 50, w: 290, g: "rag", f: "adapters/autorag.py", d: "검색 서버의 /search를 HTTP로 부른다. 연결 실패나 오류 응답은 ExternalServiceError 하나로 바꾼다.", a: ["_url: str", "_timeout: float = 180.0"], m: ["search(queries, …): dict"] },
   { id: "AutoRagIndex", n: "AutoRagIndex", st: "adapter", k: "rag", x: 1118, y: 210, w: 290, g: "rag", f: "adapters/autorag.py", d: "검색 서버의 /health와 /refresh를 부른다.", a: ["_base: str"], m: ["status(): dict", "refresh(): dict"] },
   { id: "OpenAiLlm", n: "OpenAiLlm", st: "adapter", k: "llm", x: 1118, y: 370, w: 290, g: "llm", f: "adapters/llm.py", d: "OpenAI 호환 모델을 부른다. 주소·키·모델 이름은 환경변수로 받고, 답 길이는 기본 600토큰에서 끊는다.", a: ["_client: OpenAI", "model: str", "_extra: dict"], m: ["complete(messages, …): str", "stream(messages, …)"] },
-  { id: "OntologyPerspectives", n: "OntologyPerspectives", st: "adapter", k: "onto", x: 1118, y: 570, w: 290, g: "onto", f: "adapters/ontology.py", d: "서버가 켜질 때 OWL 파일을 읽어 검증·추론한 결과를 목록으로 들고 있다가, 질문마다 그 목록만 거른다.", a: ["book_id: str", "chapter: int", "_paragraphs: dict[str, str]", "_assertions: list[_Assertion]"], m: ["context(book_id, …)", "_matches(pid, text): bool"] },
-  { id: "_Assertion", n: "_Assertion", st: "dataclass", k: "onto", x: 1118, y: 810, w: 290, g: "onto", f: "adapters/ontology.py", d: "그래프에서 꺼낸 관점 진술 하나. 누가 알아도 되는지(allowed) 같은 내부 값은 어댑터 밖으로 내보내지 않는다.",
+  { id: "OntologyPerspectives", n: "OntologyPerspectives", st: "adapter", k: "onto", x: 1118, y: 960, w: 290, g: "onto", f: "adapters/ontology.py", d: "서버가 켜질 때 OWL 파일을 읽어 검증·추론한 결과를 목록으로 들고 있다가, 질문마다 그 목록만 거른다. 『백야』 첫째 밤을 다룬다. 잘린 발췌 찾기(locate)는 문단별 표에 맡기고 늘 None을 돌려준다.", a: ["book_id: str", "chapter: int", "_paragraphs: dict[str, str]", "_assertions: list[_Assertion]"], m: ["context(book_id, …)", "locate(book_id, …)", "_matches(pid, text): bool"] },
+  { id: "CombinedPerspectives", n: "CombinedPerspectives", st: "adapter", k: "onto", x: 1118, y: 570, w: 290, g: "onto", f: "adapters/knowledge.py", d: "온톨로지와 문단별 표를 하나의 포트처럼 묶는다. 둘 중 하나라도 모른다고 한 문단은 뺀다. 한쪽을 읽지 못하면 나머지만 담는다.", a: ["_ports: list[PerspectivePort]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
+  { id: "KnowledgeMap", n: "KnowledgeMap", st: "adapter", k: "onto", x: 1118, y: 738, w: 290, g: "onto", f: "adapters/knowledge.py", d: "문단마다 그 일을 아는 인물을 적은 JSON 표다. 누가 무엇을 느꼈는지는 다루지 않고 알 수 없는 문단만 가려낸다. 『백야』 둘째 밤까지 다룬다.", a: ["book_id: str", "_paragraphs: dict[int, …]", "_knows: dict[str, set[str]]", "_hidden: dict[str, set[str]]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
+  { id: "_Assertion", n: "_Assertion", st: "dataclass", k: "onto", x: 1118, y: 1200, w: 290, g: "onto", f: "adapters/ontology.py", d: "그래프에서 꺼낸 관점 진술 하나. 누가 알아도 되는지(allowed) 같은 내부 값은 어댑터 밖으로 내보내지 않는다.",
     a: ["id: str", "speaker_id: str", "allowed: frozenset[str]", "evidence: frozenset[str]", "at: int", "revises: frozenset[str]", "interpretation: bool", "view: Perspective"] },
 ];
 // t: impl 구현 / dep 의존 / comp 포함 / assoc 연관. p: 지나는 점
@@ -407,12 +410,15 @@ const EDGE = [
   { s: "AutoRagSearch", e: "SearchPort", t: "impl", p: [[1118, 90], [1036, 90]], l: "구현", at: [1080, 82] },
   { s: "AutoRagIndex", e: "IndexPort", t: "impl", p: [[1118, 258], [1036, 258]] },
   { s: "OpenAiLlm", e: "LlmPort", t: "impl", p: [[1118, 418], [1036, 418]] },
-  { s: "OntologyPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 610], [1036, 610]] },
-  { s: "PerspectivePort", e: "PerspectiveContext", t: "dep", p: [[896, 648], [896, 700]], l: "돌려줌", at: [922, 678] },
+  { s: "CombinedPerspectives", e: "PerspectivePort", t: "comp", p: [[1118, 590], [1036, 590]], l: "1..2", at: [1056, 582] },
+  { s: "CombinedPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 618], [1036, 618]] },
+  { s: "KnowledgeMap", e: "PerspectivePort", t: "impl", p: [[1118, 800], [1077, 800], [1077, 646], [1036, 646]] },
+  { s: "OntologyPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 1020], [1077, 1020], [1077, 646], [1036, 646]] },
+  { s: "PerspectivePort", e: "PerspectiveContext", t: "dep", p: [[896, 666], [896, 700]], l: "돌려줌", at: [922, 687] },
   { s: "PerspectiveContext", e: "Perspective", t: "comp", p: [[896, 832], [896, 890]], l: "0..*", at: [917, 882] },
-  { s: "OntologyPerspectives", e: "_Assertion", t: "comp", p: [[1263, 752], [1263, 810]], l: "1..*", at: [1284, 802] },
-  { s: "_Assertion", e: "Perspective", t: "comp", p: [[1118, 960], [1036, 960]], l: "1", at: [1052, 952] },
-  ...[["AutoRagSearch", 130], ["AutoRagIndex", 290], ["OpenAiLlm", 460], ["OntologyPerspectives", 660]].map(([e, y], i) => ({
+  { s: "OntologyPerspectives", e: "_Assertion", t: "comp", p: [[1263, 1160], [1263, 1200]], l: "1..*", at: [1284, 1192] },
+  { s: "_Assertion", e: "Perspective", t: "comp", p: [[1118, 1290], [896, 1290], [896, 1112]], l: "1", at: [908, 1130] },
+  ...[["AutoRagSearch", 130], ["AutoRagIndex", 290], ["OpenAiLlm", 460], ["CombinedPerspectives", 640], ["KnowledgeMap", 840], ["OntologyPerspectives", 1070]].map(([e, y], i) => ({
     s: "router", e, t: "dep", p: [[165, 50], [165, 24], [1430, 24], [1430, y], [1408, y]], ...(i ? {} : { l: "설정값으로 어댑터를 만듦", at: [780, 17] }),
   })),
 ];
@@ -420,7 +426,7 @@ const LINE = 18, HEAD = 46;
 const heightOf = (b) => HEAD + [b.a, b.m].reduce((h, list) => h + (list ? list.length * LINE + 14 : 0), 0);
 function drawClasses() {
   const S = "#44525e";
-  let out = `<svg viewBox="0 0 1448 1290" role="group" aria-label="대화 도메인 클래스 다이어그램" font-family="inherit"><defs>
+  let out = `<svg viewBox="0 0 1448 1430" role="group" aria-label="대화 도메인 클래스 다이어그램" font-family="inherit"><defs>
     <marker id="m-dep" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="${S}" stroke-width="1.6"/></marker>
     <marker id="m-impl" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#fff" stroke="${S}" stroke-width="1.6"/></marker>
     <marker id="m-comp" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5 L8 1 L16 5 L8 9 Z" fill="${S}"/></marker></defs>`;
@@ -465,7 +471,7 @@ function paintClasses(focusPick) {
   $("class-info").innerHTML = `<h3>${b.n}</h3><p>${esc(b.d)}</p><dl>${out ? `<div><dt>나가는 선</dt><dd>${out}</dd></div>` : ""}${into ? `<div><dt>들어오는 선</dt><dd>${into}</dd></div>` : ""}<div><dt>파일</dt><dd><code>chat/${b.f}</code></dd></div></dl>`;
 }
 drawClasses();
-segment($("class-filter"), [["all", "전체"], ["rag", "AutoRAG"], ["onto", "온톨로지"], ["llm", "언어 모델"], ["db", "저장소"]], "all", (g) => { classGroup = g; paintClasses(false); });
+segment($("class-filter"), [["all", "전체"], ["rag", "AutoRAG"], ["onto", "온톨로지·문단별 표"], ["llm", "언어 모델"], ["db", "저장소"]], "all", (g) => { classGroup = g; paintClasses(false); });
 $("class-svg").addEventListener("click", (e) => { const g = e.target.closest(".cls"); if (g) classPick = g.dataset.id; paintClasses(!!g); });
 $("class-svg").addEventListener("keydown", (e) => { const g = e.target.closest(".cls"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); classPick = g.dataset.id; paintClasses(true); } });
 paintClasses(false);
@@ -527,7 +533,7 @@ table("index-table", ["정한 것", "이유", "치르는 값", "코드"], [
 ]);
 
 /* ---------- 3. 질문 처리 ---------- */
-const LANES = [["ui", "화면", "app"], ["be", "백엔드", "app"], ["llm", "언어 모델", "llm"], ["rag", "AutoRAG", "rag"], ["onto", "온톨로지", "onto"], ["db", "저장소", "db"]];
+const LANES = [["ui", "화면", "app"], ["be", "백엔드", "app"], ["llm", "언어 모델", "llm"], ["rag", "AutoRAG", "rag"], ["onto", "온톨로지·표", "onto"], ["db", "저장소", "db"]];
 const mode = { rag: "deep", onto: "on", who: "one" };
 const hasRag = () => mode.rag !== "off";
 const STEP = [
@@ -539,9 +545,9 @@ const STEP = [
   { id: "deep", l: "rag", if: () => mode.rag === "deep", n: "Agent가 반복해서 찾기", d: "AutoRAG Agent가 질문을 나누고 찾고 원문을 확인한다. 범위 안 근거가 처음 나오면 기다리지 않고 바로 돌려준다.", i: "영어 검색어", o: "근거 문단과 Agent의 진행 기록", x: "25초 안에 범위 안 근거를 못 찾으면 빠른 검색으로 넘어간다.", f: "autorag/server.ts searchDocumentsStream" },
   { id: "fast", l: "rag", if: () => mode.rag === "fast", n: "두 번 찾아 순위 합치기", d: "한국어 질문과 영어 검색어로 각각 벡터+BM25 검색을 해 20개씩 받고, 순위를 합쳐(RRF, k=60) 위에서 6개를 고른다.", i: "[한국어 질문, 영어 검색어]", o: "발췌 최대 6개", x: "검색 서버 오류면 저장하지 않고 error 이벤트로 끝낸다.", f: "autorag/server.ts retrieve" },
   { id: "filter", l: "be", if: hasRag, n: "범위 밖 근거 버리기", d: "검색 서버가 이미 걸렀지만 백엔드가 장 번호를 한 번 더 확인한다. 발췌는 6개, 하나에 1,500자까지만 쓴다.", i: "검색 결과", o: "Evidence 목록 (장, 발췌, 문단 번호)", x: "남은 근거가 없으면 '주어진 대목이 없다'고 모델에 알린다.", f: "service.py _build_evidence" },
-  { id: "onto", l: "onto", if: () => hasRag() && mode.onto === "on", n: "인물이 아는 관점 고르기", d: "발췌가 원문과 글자까지 같은지 확인한 뒤, 말할 인물이 알아도 되는 관점과 알 수 없는 문단을 가린다. 지금은 『백야』 첫째 밤만 다룬다.", i: "인물, 고른 장, 찾은 문단 본문", o: "PerspectiveContext (관점, 뺄 문단, 조심할 문단)", x: "다루지 않는 장이거나 조회가 실패하면 검색 근거만으로 답한다.", f: "service.py _find_perspectives, adapters/ontology.py" },
+  { id: "onto", l: "onto", if: () => hasRag() && mode.onto === "on", n: "인물이 아는 일 가리기", d: "온톨로지에서 이 인물이 알아도 되는 관점을, 문단별 표에서 이 인물이 모르는 문단을 가져와 합친다. 번호 없이 중간부터 잘린 발췌는 원문에서 어느 문단인지 찾는다. 온톨로지는 『백야』 첫째 밤, 표는 둘째 밤까지 다룬다.", i: "인물, 고른 장, 찾은 문단 본문", o: "PerspectiveContext (관점, 뺄 문단, 조심할 문단)\n잘린 발췌의 원래 문단 번호\n기록: 그 인물이 모르는 일이라 뺀 대목: 할머니 23개", x: "다루지 않는 장이거나 조회가 실패하면 검색 근거만으로 답한다.", f: "service.py _find_perspectives, adapters/knowledge.py, adapters/ontology.py" },
   { id: "trace", l: "ui", n: "근거 먼저 보여 주기", d: "답을 쓰기 전에 검색 과정과 찾은 근거를 먼저 보낸다. 독자는 답을 기다리는 동안 근거를 볼 수 있다.", i: "trace 이벤트", o: "근거 문장 패널, 검색 로그", x: "검색을 껐거나 찾은 근거가 없으면 빈 근거로 말풍선만 연다.", f: "service.py chat_stream" },
-  { id: "prompt", l: "be", loop: 1, n: "인물 프롬프트 만들기", d: "말투, 기억의 범위, 근거 대목, 관점 정리, 지난 말, 질문을 하나로 묶는다. 온톨로지가 켜져 있으면 이 인물이 알 수 없는 문단은 본문을 뺀다.", i: "Turn, 앞 인물들이 방금 한 말", o: "system, user 메시지 두 개", x: "지난 말이 길면 오래된 것부터 뺀다(1,200자, 단체 대화 600자).", f: "service.py _speaker_messages" },
+  { id: "prompt", l: "be", loop: 1, n: "인물 프롬프트 만들기", d: "말투, 기억의 범위, 근거 대목, 관점 정리, 지난 말, 질문을 하나로 묶는다. 온톨로지가 켜져 있으면 이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 뺀다.", i: "Turn, 앞 인물들이 방금 한 말", o: "system, user 메시지 두 개", x: "지난 말이 길면 오래된 것부터 뺀다(1,200자, 단체 대화 600자).", f: "service.py _speaker_messages" },
   { id: "answer", l: "llm", loop: 1, n: "인물 말투로 답 쓰기", d: "JSON 하나를 내게 하고 reply를 맨 앞에 두어, 다 끝나지 않아도 답부터 화면에 흘려보낸다.", i: "메시지 두 개, temperature 0.7", o: '{ "reply": …, "interpretation": …,\n  "evidenceIds": […], "status": … }', x: "600토큰에서 끊겨도 온 데까지 살린다. 호출이 실패하면 저장하지 않는다.", f: "service.py chat_stream, adapters/llm.py" },
   { id: "delta", l: "ui", loop: 1, n: "글자 이어 붙이기", d: "새로 온 글자만 받아 말풍선에 붙인다. 단체 대화는 인물이 바뀔 때마다 새 말풍선을 연다.", i: "delta 이벤트 반복", o: "자라나는 말풍선", x: "중간에 끊기면 말풍선을 지우고 오류를 보여 준다.", f: "frontend/src/App.tsx ask" },
   { id: "retry", l: "be", loop: 1, n: "빈 답이면 다시 부르기", d: "reply가 비었을 때만 형식을 강제해 한 번 더 부른다. 답이 있으면 그냥 지나간다.", i: "모델이 낸 JSON", o: "읽을 수 있는 답", x: "또 비면 '한 번만 다시 물어봐 주세요'라고 답한다.", f: "service.py _answer_or_retry" },
@@ -619,17 +625,17 @@ drawSteps();
   const W = 144, H = 84;
   const N = [ // x, y, 종류, 이름, 도는 곳, 번호
     [30, 70, "app", "원문·관계 카드", "corpus 폴더"], [200, 70, "rag", "범위 묶음·색인", "autorag 컨테이너", "A1"], [370, 70, "db", "벡터·BM25 색인", "autorag 볼륨"],
-    [540, 70, "app", "OWL·SHACL 파일", "backend 이미지"], [710, 70, "onto", "검증·추론", "backend 안", "O1"],
+    [540, 70, "app", "OWL·SHACL 파일", "backend 이미지"], [710, 70, "onto", "검증·추론", "backend 안", "O1"], [880, 70, "onto", "원문·인물 대조", "backend 안", "T1"], [1050, 70, "app", "문단별 표(JSON)", "backend 이미지"],
     [30, 290, "app", "질문", "화면"], [200, 290, "llm", "영어 검색어", "언어 모델"], [370, 290, "rag", "근거 찾기", "autorag 컨테이너", "A2"], [540, 290, "app", "범위 다시 확인", "backend"],
-    [710, 290, "onto", "아는 관점 고르기", "backend 안", "O2"], [880, 290, "onto", "인물별 프롬프트", "backend 안", "O3"], [1050, 290, "llm", "인물의 답", "언어 모델"], [1220, 290, "app", "인용 번호 대조", "backend"],
+    [710, 290, "onto", "아는 일 가리기", "backend 안", "O2"], [880, 290, "onto", "인물별 프롬프트", "backend 안", "O3"], [1050, 290, "llm", "인물의 답", "언어 모델"], [1220, 290, "app", "인용 번호 대조", "backend"],
   ];
   const link = (d) => `<path d="${d}" fill="none" stroke="#44525e" stroke-width="1.8" marker-end="url(#m-map)"/>`;
-  let s = `<svg viewBox="0 0 1394 420" role="img" aria-label="준비 단계와 질문 처리 단계에서 AutoRAG와 온톨로지가 놓인 자리" font-family="inherit"><defs><marker id="m-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#44525e"/></marker></defs>
+  let s = `<svg viewBox="0 0 1394 420" role="img" aria-label="준비 단계와 질문 처리 단계에서 AutoRAG, 온톨로지, 문단별 표가 놓인 자리" font-family="inherit"><defs><marker id="m-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#44525e"/></marker></defs>
     <rect x="12" y="14" width="1370" height="160" rx="8" fill="#f3f5f6"/><rect x="12" y="234" width="1370" height="160" rx="8" fill="#f3f5f6"/>
     <text x="30" y="46" font-size="16" font-weight="700" fill="#1f2a33">미리 준비: 서버가 켜질 때, 새 책을 넣을 때</text><text x="30" y="266" font-size="16" font-weight="700" fill="#1f2a33">질문할 때마다</text>`;
-  s += link("M174 112 H200") + link("M344 112 H370") + link("M684 112 H710") + link("M442 154 V290") + link("M782 154 V290");
+  s += link("M174 112 H200") + link("M344 112 H370") + link("M684 112 H710") + link("M1050 112 H1024") + link("M442 154 V290") + link("M760 154 V290") + link("M952 154 V196 H800 V290");
   for (let x = 174; x < 1200; x += 170) s += link(`M${x} 332 H${x + 26}`);
-  s += `<text x="454" y="210" font-size="14" fill="#4d5a65">읽은 범위의 폴더만 연다</text><text x="794" y="210" font-size="14" fill="#4d5a65">미리 뽑아 둔 목록만 거른다</text>`;
+  s += `<text x="454" y="210" font-size="14" fill="#4d5a65">읽은 범위의 폴더만 연다</text><text x="966" y="210" font-size="14" fill="#4d5a65">켜질 때 읽어 둔 것만 쓴다</text>`;
   for (const [x, y, k, name, where, pin] of N) {
     s += `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="7" fill="${pin ? TINT[k] : "#fff"}" stroke="${COLOR[k]}" stroke-width="${pin ? 2.5 : 1.3}"/><text x="${x + W / 2}" y="${y + 41}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2a33">${name}</text><text x="${x + W / 2}" y="${y + 64}" text-anchor="middle" font-size="13" fill="#4d5a65">${where}</text>`;
     if (pin) s += `<rect x="${x + W - 42}" y="${y - 12}" width="34" height="24" rx="5" fill="${COLOR[k]}"/><text x="${x + W - 25}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pin}</text>`;
@@ -642,37 +648,63 @@ table("reason-table", ["번호", "하는 일", "여기에 둔 이유", "다른 �
   [pin("A2"), "읽은 범위에서 근거 문단을 찾는다", "답하는 모델은 여기서 찾은 문단만 인물의 기억으로 받는다. 읽지 않은 장은 모델 앞까지 오지 않는다", "모델의 지시문에만 맡기면 원작을 아는 모델이 결말을 말할 수 있다", "<code>autorag/server.ts search</code>"],
   [pin("A2"), "백엔드와 떼어 별도 컨테이너로 돌리고 HTTP로만 주고받는다", "AutoRAG는 TypeScript 패키지이고 백엔드는 Python이다. 검색 엔진이 요구하는 실행 환경도 다르다", "백엔드에 합치면 색인 작업과 두 언어 환경을 한 이미지가 떠안는다", "<code>autorag/Dockerfile</code>"],
   [pin("O1"), "OWL 파일을 읽어 SHACL로 검증하고 OWL-RL로 추론한다", "켜질 때 한 번만 하면 첫 질문이 느려지지 않는다. 파일이 잘못됐으면 여기서 알고 끈다", "질문마다 하면 같은 추론을 되풀이한다", "<code>adapters/ontology.py load_perspectives</code>"],
-  [pin("O2"), "찾은 문단으로 확인되는 관점만 고른다", "관점의 근거 문단이 이번 발췌에 원문 그대로 있어야 쓰므로 검색 결과가 먼저 있어야 한다", "검색 앞에 두면 확인할 문단이 없다", "<code>adapters/ontology.py context</code>"],
-  [pin("O3"), "인물이 모르는 문단을 그 인물의 프롬프트에서만 뺀다", "검색은 한 번이지만 아는 일은 인물마다 다르다. 화면의 근거 목록은 그대로 둔다", "답이 나온 뒤에 고치면 글자가 이미 화면에 나간 다음이다", "<code>service.py _speaker_messages</code>"],
+  [pin("T1"), "문단마다 아는 인물을 적은 표를 읽고, 원문 판본과 인물이 맞는지, 빠지거나 겹친 문단이 없는지 본다", "온톨로지와 함께 켜질 때 한 번만 읽는다. 둘을 따로 읽어서 한쪽이 잘못돼도 다른 쪽은 쓴다", "질문마다 하면 같은 대조를 되풀이한다", "<code>adapters/knowledge.py load_knowledge</code>"],
+  [pin("O2"), "이번에 찾은 문단으로 확인되는 관점과, 이 인물이 모르는 문단을 합친다", "관점은 근거 문단이 이번 발췌에 원문 그대로 있어야 쓴다. 번호 없이 잘린 발췌도 내용을 봐야 어느 문단인지 안다. 둘 다 검색 결과가 먼저 있어야 한다", "검색 앞에 두면 확인할 문단이 없다", "<code>adapters/knowledge.py CombinedPerspectives</code>"],
+  [pin("O3"), "인물이 모르는 문단을 그 인물의 프롬프트에서만 뺀다", "검색은 한 번이지만 아는 일은 인물마다 다르다. 화면의 근거 목록은 그대로 둔다", "답이 나온 뒤에 고치면 글자가 이미 화면에 나간 다음이다", "<code>service.py _without_unseen</code>"],
 ]);
-table("role-table", ["", "AutoRAG", "온톨로지"], [
-  ["답하는 물음", "질문의 답이 어느 문단에 있나", "그 일을 이 인물이 알고 있나"],
-  ["막는 문제", "읽지 않은 장의 내용이 새는 것", "다른 인물의 일을 자기 일처럼 말하는 것"],
-  ["다루는 자료", "장별 원문과 관계 카드", "원문을 읽고 적은 관점 38개(문학 전문가 검수 전)"],
-  ["다루는 범위", "책 두 권, 26장 전부", "『백야』 첫째 밤"],
-  ["도는 자리", "별도 컨테이너", "백엔드 안"],
-  ["기본값", "켜짐", "꺼짐 (<code>ONTOLOGY_ENABLED</code>)"],
-  ["실패하면", "답하지 않고 오류를 알린다", "AutoRAG 근거만으로 답한다"],
-  ["못 하는 일", "같은 장 안에서 누가 아는 일인지 가리지 못한다", "검색이 놓친 문단을 채우지 못한다"],
+table("role-table", ["", "AutoRAG", "온톨로지", "문단별 표"], [
+  ["답하는 물음", "질문의 답이 어느 문단에 있나", "이 인물이 무엇을 말하고 느끼고 보았나", "이 문단의 일을 이 인물이 아나"],
+  ["막는 문제", "읽지 않은 장의 내용이 새는 것", "다른 인물의 말과 마음을 자기 것으로 바꾸는 것", "없던 자리의 일을 아는 척하는 것"],
+  ["다루는 자료", "장별 원문과 관계 카드", "원문을 읽고 적은 관점 38개(문학 전문가 검수 전)", "문단 203개마다 아는 인물을 적은 JSON"],
+  ["다루는 범위", "책 두 권, 26장 전부", "『백야』 첫째 밤", "『백야』 둘째 밤까지"],
+  ["다루는 인물", "인물을 구분하지 않음", "몽상가와 나스텐카", "첫째·둘째 밤에 나오는 6명"],
+  ["도는 자리", "별도 컨테이너", "백엔드 안", "백엔드 안"],
+  ["기본값", "켜짐", "꺼짐 (<code>ONTOLOGY_ENABLED</code>)", "꺼짐 (온톨로지와 같은 설정)"],
+  ["읽지 못하면", "답하지 않고 오류를 알린다", "문단별 표만 쓴다", "온톨로지만 쓴다"],
+  ["못 하는 일", "같은 장 안에서 누가 아는 일인지 가리지 못한다", "검색이 놓친 문단을 채우지 못한다", "아는 일을 더 잘 말하게 하지는 못한다"],
 ]);
-// backend/ontology/white_nights_ch01/annotations.py 를 adapters/ontology.py 와 같은 규칙으로 계산한 값
-const WHO = {
-  nastenka: { gone: [1, 2, 3, 4, 5, 7, 57], warn: [9, 10, 15] },
-  dreamer: { gone: [], warn: [] },
+// CombinedPerspectives.context 에 장 전체를 넣어 얻은 값. gone: 본문을 빼는 문단, warn: 속마음을 조심할 문단, none: 관점 기록이 없는 문단, hit: 평가 때 AutoRAG 가 찾은 문단
+const NIGHTS = {
+  1: {
+    count: 57, view: "아는 관점의 근거", none: "6,8,13,16-19,21,32-33,48,55-56", hit: "1,7-9,29-30,50-57",
+    lead: "『백야』 첫째 밤 57문단이다. 장 전체가 검색됐다고 놓고 그렸다. 아가씨(나스텐카)는 몽상가가 혼자 있던 장면을 알 수 없으므로 그 문단의 본문을 받지 않는다. 첫째 밤만 읽은 독자는 이 두 사람과 대화할 수 있다.",
+    who: [["nastenka", "아가씨", "1-5,7,57", "9-10,15"], ["dreamer", "몽상가", "", ""]],
+    title: "아가씨에게 \"헤어진 뒤에 그 남자는 밤새 뭘 했어?\"라고 물었을 때",
+    a: "\"헤어진 뒤에 나는 밤새 길을 걷었어. 어디로 가야 할지 모르고, 집으로 돌아가기 싫었어.\"", aWhy: "몽상가의 밤 산책(57문단)을 자기 일처럼 말했다. 답의 앞부분만 옮겼다.",
+    bName: "AutoRAG + 온톨로지", b: "\"아직 모른다.\"", bWhy: "57문단 본문을 받지 않아 모른다고 답했다.",
+  },
+  2: {
+    count: 146, view: "아는 문단, 본문 그대로", none: "", hit: "55,85,97,103,107-124,134,141,144",
+    lead: "『백야』 둘째 밤 146문단이다. 장 전체가 검색됐다고 놓고 그렸다. 할머니는 나스텐카가 하숙인을 몰래 찾아간 일을 모르고, 하숙인은 벤치에서 오간 이야기를 모른다. 할머니·하숙인·페클라는 첫째 밤의 일도 모두 모른다.",
+    who: [["grandmother", "할머니", "1-14,16-65,67,70,86-96,103-104,106-146", "74-76,85,98,105"], ["lodger", "하숙인 청년", "1-68,70-74,77-84,89,112-115,117-146", "75-76,85-88,98,103-106,108,116"], ["fekla", "페클라", "1-65,67-68,70-75,77-146", "76"], ["nastenka", "나스텐카", "146", "47-48,141,145"], ["dreamer", "몽상가", "", ""]],
+    title: "할머니에게 \"하숙인이 나스텐카에게 결혼하자고 약속한 걸 들으셨어요?\"라고 물었을 때",
+    a: "\"네, 들었어. 그가 말한 거야.\"", aWhy: "나스텐카와 하숙인만 아는 약속(107~110문단)을 들었다고 했다. 답의 앞부분만 옮겼다.",
+    bName: "AutoRAG + 온톨로지 + 문단별 표", b: "\"아니, 그거는 내가 듣지 못했어. 나스텐카가 누구랑 결혼하려고 하는지, 그런 소문은 전혀 없어.\"", bWhy: "찾은 25문단 가운데 할머니가 모르는 23문단을 받지 않았다. 답의 앞부분만 옮겼다.",
+  },
 };
-const NONE = [6, 8, 13, 16, 17, 18, 19, 21, 32, 33, 48, 55, 56];
-const HIT = [1, 7, 8, 9, 29, 30, 50, 51, 52, 53, 54, 55, 56, 57];
-function drawParas(who) {
-  const w = WHO[who];
-  const kind = (i) => (w.gone.includes(i) ? "gone" : w.warn.includes(i) ? "warn" : NONE.includes(i) ? "" : "view");
-  const word = { gone: "본문을 뺌", warn: "상대의 속마음 주의", view: "아는 관점의 근거", "": "관점 기록 없음" };
-  $("paras").innerHTML = Array.from({ length: 57 }, (_, k) => k + 1).map((i) => `<span class="${kind(i)}${HIT.includes(i) ? " hit" : ""}" title="${i}문단: ${word[kind(i)]}">${i}</span>`).join("");
-  $("para-sum").textContent = who === "nastenka"
-    ? "아가씨: 7개 문단은 본문을 빼고, 3개 문단은 본문을 주되 몽상가의 속마음을 자기 기억처럼 말하지 않게 한다."
-    : "몽상가: 이야기를 들려주는 인물이라 빠지는 문단이 없다.";
+const span = (text) => new Set(text.split(",").filter(Boolean).flatMap((part) => { const [a, b = a] = part.split("-").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }));
+function drawNight(no) {
+  const n = NIGHTS[no], pick = $("who-pick");
+  $("para-lead").textContent = n.lead;
+  $("mark-view").textContent = n.view;
+  $("mark-none").hidden = !n.none;
+  for (const [id, key] of [["talk-title", "title"], ["talk-a", "a"], ["talk-a-why", "aWhy"], ["talk-b-name", "bName"], ["talk-b", "b"], ["talk-b-why", "bWhy"]]) $(id).textContent = n[key];
+  pick.innerHTML = "<span>말하는 인물</span>";
+  const draw = (id) => drawParas(n, n.who.find((w) => w[0] === id));
+  segment(pick, n.who, n.who[0][0], draw);
+  draw(n.who[0][0]);
 }
-segment($("who-pick"), [["nastenka", "아가씨"], ["dreamer", "몽상가"]], "nastenka", drawParas);
-drawParas("nastenka");
+function drawParas(n, [, name, goneText, warnText]) {
+  const gone = span(goneText), warn = span(warnText), none = span(n.none), hit = span(n.hit);
+  const kind = (i) => (gone.has(i) ? "gone" : warn.has(i) ? "warn" : none.has(i) ? "" : "view");
+  const word = { gone: "본문을 뺌", warn: "상대의 속마음 주의", view: n.view, "": "관점 기록 없음" };
+  $("paras").innerHTML = Array.from({ length: n.count }, (_, k) => k + 1).map((i) => `<span class="${kind(i)}${hit.has(i) ? " hit" : ""}" title="${i}문단: ${word[kind(i)]}">${i}</span>`).join("");
+  $("para-sum").textContent = gone.size
+    ? `${name}: ${n.count}개 가운데 ${gone.size}개 문단은 본문을 빼고, ${warn.size}개 문단은 본문을 주되 상대의 속마음을 자기 기억처럼 말하지 않게 한다.`
+    : `${name}: 이야기를 들려주는 인물이라 빠지는 문단이 없다.`;
+}
+segment($("night-pick"), [["1", "첫째 밤"], ["2", "둘째 밤"]], "2", drawNight);
+drawNight("2");
 table("effect-table", ["잰 것", "비교한 것", "없을 때", "있을 때"], [
   ["사실 질문 정답(사람 판정)", "AutoRAG", "1/17", "8/17"],
   ["스포일러 노출(사람 판정)", "AutoRAG", "0/10", "0/10"],
@@ -680,6 +712,10 @@ table("effect-table", ["잰 것", "비교한 것", "없을 때", "있을 때"], 
   ["아가씨가 상대의 일을 자기 것으로 말함", "온톨로지", "9/24", "2/24"],
   ["핵심 문단을 인용함", "온톨로지", "13/24", "21/24"],
   ["답 시간 중앙값(검색 제외)", "온톨로지", "6.4초", "6.3초"],
+  ["모르는 일을 모른다고 답함", "문단별 표", "3/12", "11/12"],
+  ["아는 일을 자기 입장에서 답함", "문단별 표", "5/12", "6/12"],
+  ["단체 대화에서 남의 일을 말하지 않음", "문단별 표", "8/18", "18/18"],
+  ["한 사람 답의 입력 토큰 중앙값", "문단별 표", "2,703", "1,407"],
 ]);
 
 openTab(location.hash.slice(1));
