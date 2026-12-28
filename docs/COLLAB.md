@@ -55,3 +55,4 @@ flowchart LR
 | 2026-12-28 | Claude | `fix/mobile-first-screen` | PR | 860px 이하에서 답변을 받기 전 첫 화면이 두 열로 눌리던 문제 수정(`frontend/src/styles.css`만 변경). 첫 화면의 두 열 배치를 1280px 이상으로 한정하고, 좁은 폭에서 펼친 책·목차·추천 질문이 겹치거나 잘리지 않게 조정. 사용자 확인으로 담당 밖 `frontend/` 수정. `npm test` 8개·빌드 통과, 390·768·1280·1440·1920px에서 첫 화면·범위 선택·답변 화면 확인. 실행 중인 컨테이너에는 미반영 |
 | 2026-12-28 | Claude | `docs/architecture-tabs` | PR | 구조 설명 문서 `docs/architecture.html` 추가(사용자 요청). 클래스 다이어그램, 도서 데이터 인덱싱, 질문 처리 공정, AutoRAG·온톨로지 배치를 탭 네 개로 나눈 HTML·JS 한 파일이며 외부 요청 없이 열린다. 서비스 코드 변경 없음 |
 | 2026-12-28 | Claude | `docs/architecture-ch02` | PR | `docs/architecture.html`에 둘째 밤 내용 반영(사용자 요청). 문단별 아는 인물 표와 `KnowledgeMap`·`CombinedPerspectives`, 인물별 문단 보기(둘째 밤 5명), 비교 결과 추가. 서비스 코드 변경 없음 |
+| 2026-12-29 | Claude | `docs/wiki` | PR | 처음 보는 사람도 이어받을 수 있게 쉬운 말로 쓴 위키 `docs/wiki/` 추가(사용자 요청). 문서 11개와 번호를 붙인 화면 그림 6장. 새로 받은 폴더에서 적힌 순서대로 켜기·추천 질문 바꾸기·검사 명령을 확인했다. 서비스 코드 변경 없음 |
