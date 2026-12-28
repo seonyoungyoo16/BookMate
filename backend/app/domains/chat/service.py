@@ -143,6 +143,7 @@ class Turn:
     history: list[Message]
     question: str
     perspectives: dict[str, PerspectiveContext] = field(default_factory=dict)  # 인물 ID → 그 인물의 관점 정리
+    fragments: dict[int, str] = field(default_factory=dict)  # 번호 없이 잘린 발췌(근거 순서) → 원래 문단 번호
 
 
 class InvalidChatRequest(Exception):
@@ -366,10 +367,9 @@ def _prepare(
     except ExternalServiceError as exc:
         db.rollback()
         raise UpstreamFailure(str(exc)) from exc
-    contexts = _find_perspectives(perspectives, book["id"], speakers, chapters, evidence)
+    contexts, fragments = _find_perspectives(perspectives, book["id"], speakers, chapters, evidence)
     if contexts:
-        counts = ", ".join(f"{item['name']} {len(contexts[item['id']].perspectives)}개" for item in speakers if item["id"] in contexts)
-        trace.append({"step": "perspective", "detail": f"인물이 직접 말하고 겪은 것 정리: {counts}"})
+        trace += _perspective_trace(speakers, contexts, fragments, evidence)
     return Turn(
         session=session,
         trace=trace,
@@ -380,22 +380,44 @@ def _prepare(
         history=history,
         question=request.question,
         perspectives=contexts,
+        fragments=fragments,
     )
 
 
 def _find_perspectives(
     port: PerspectivePort | None, book_id: str, speakers: list[dict], chapters: list[int], evidence: list[Evidence]
-) -> dict[str, PerspectiveContext]:
-    """인물마다 관점 정리를 찾는다. 켜지 않았거나 확인된 원문이 없거나 조회가 실패하면 빈 dict(기존 방식)."""
-    passages = _original_passages(evidence) if port is not None else {}
-    if not passages:
-        return {}
+) -> tuple[dict[str, PerspectiveContext], dict[int, str]]:
+    """인물마다 관점 정리를, 번호 없이 잘린 발췌마다 원래 문단을 찾는다. 켜지 않았거나 조회가 실패하면 비운다(기존 방식)."""
+    if port is None or not evidence:
+        return {}, {}
+    passages = _original_passages(evidence)
     try:
         found = {item["id"]: port.context(book_id, item["id"], chapters, passages) for item in speakers}
+        heads = ((index, item.chapter, _split_head(item.excerpt)[1]) for index, item in enumerate(evidence))
+        fragments = {index: pid for index, chapter, head in heads if head and (pid := port.locate(book_id, chapter, head))}
     except Exception as exc:  # noqa: BLE001 - 보조 정보라서 실패해도 기존 검색 근거로 답한다
         logger.warning("인물 관점 조회 실패(%s), 검색 근거만 씁니다", type(exc).__name__)
-        return {}
-    return {character_id: context for character_id, context in found.items() if context is not None}
+        return {}, {}
+    return {character_id: context for character_id, context in found.items() if context is not None}, fragments
+
+
+def _perspective_trace(
+    speakers: list[dict], contexts: dict[str, PerspectiveContext], fragments: dict[int, str], evidence: list[Evidence]
+) -> list[dict]:
+    """검색 기록에 남길 한 줄: 인물별 관점 수와, 그 인물이 모르는 일이라 뺀 대목 수. 한 일이 없으면 빈 목록."""
+    known, dropped = [], []
+    for item in speakers:
+        context = contexts.get(item["id"])
+        if context is None:
+            continue
+        if context.perspectives:
+            known.append(f"{item['name']} {len(context.perspectives)}개")
+        count = _without_unseen(evidence, context.unseen_paragraph_ids, fragments)[1]
+        if count:
+            dropped.append(f"{item['name']} {count}개")
+    parts = [f"인물이 직접 말하고 겪은 것 정리: {', '.join(known)}"] if known else []
+    parts += [f"그 인물이 모르는 일이라 뺀 대목: {', '.join(dropped)}"] if dropped else []
+    return [{"step": "perspective", "detail": " · ".join(parts)}] if parts else []
 
 
 def _original_passages(evidence: list[Evidence]) -> dict[str, str]:
@@ -447,7 +469,9 @@ def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[
     if hidden:
         system += "\n" + NAME_RULE.format(aliases=", ".join(f"'{alias}'" for alias in hidden))
     context = turn.perspectives.get(character["id"])
-    evidence = _without_unseen(turn.evidence, context.unseen_paragraph_ids) if context else turn.evidence
+    evidence = turn.evidence
+    if context:
+        evidence, _ = _without_unseen(turn.evidence, context.unseen_paragraph_ids, turn.fragments)
     notes = [_perspective_note(turn, character), _past_talk(turn.history, group)]
     content = _question_with_passages(turn.question, evidence, "\n\n".join(note for note in notes if note))
     said = [f"{speaker['name']}: {answer['reply']}" for speaker, answer in zip(turn.speakers, answers)]
@@ -474,17 +498,35 @@ def _past_talk(history: list[Message], group: bool) -> str:
     return "\n".join(["[지금까지 나눈 말]", *lines]) if lines else ""
 
 
-def _without_unseen(evidence: list[Evidence], unseen: frozenset[str]) -> list[Evidence]:
-    """이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 발췌에서 뺀 사본. 화면에 보이는 근거는 그대로다."""
-    cleaned = []
-    for item in evidence:
+def _without_unseen(
+    evidence: list[Evidence], unseen: frozenset[str], fragments: dict[int, str]
+) -> tuple[list[Evidence], int]:
+    """이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 발췌에서 뺀 사본과 뺀 개수. 화면에 보이는 근거는 그대로다."""
+    cleaned, dropped = [], 0
+    for index, item in enumerate(evidence):
+        title, head = _split_head(item.excerpt)
+        pieces = [({fragments[index]} if index in fragments else set(), head)] if head else []
         parts = PARAGRAPH_START.split(item.excerpt)
-        text = parts[0]
         for pid, body in zip(parts[1::2], parts[2::2]):
-            refs = set(EVIDENCE_REF.findall(body)) if "-REL-" in pid else {pid}
-            text += f"{UNSEEN_PASSAGE}\n\n" if refs and refs <= unseen else f"[{pid}]{body}"
+            pieces.append((set(EVIDENCE_REF.findall(body)) if "-REL-" in pid else {pid}, f"[{pid}]{body}"))
+        text, hiding = title, False
+        for refs, body in pieces:
+            hidden = bool(refs) and refs <= unseen
+            dropped += hidden
+            if not hidden:
+                text += body
+            elif not hiding:  # 이어진 문단을 여럿 빼도 안내는 한 번만 적는다
+                text += f"{UNSEEN_PASSAGE}\n\n"
+            hiding = hidden
         cleaned.append(item.model_copy(update={"excerpt": text.strip()}))
-    return cleaned
+    return cleaned, dropped
+
+
+def _split_head(excerpt: str) -> tuple[str, str]:
+    """발췌에서 첫 문단 번호 앞부분을 제목 줄과, 번호 없이 이어지는 앞 문단의 조각으로 나눈다."""
+    head = PARAGRAPH_START.split(excerpt, maxsplit=1)[0]
+    title = re.match(r"(?:\s*(?:files/\S+ > |#).*(?:\n|$))*\s*", head)[0]
+    return title, head[len(title):]
 
 
 def _perspective_note(turn: Turn, character: dict) -> str:
@@ -500,7 +542,7 @@ def _perspective_note(turn: Turn, character: dict) -> str:
         line = f"- {_to_second_person(item.claim, own_alias)}{_certainty(item)} {ids}"
         groups.setdefault(_perspective_group(item, character["id"], names), []).append(line)
     title = next((item["title"] for item in turn.book["chapters"] if item["id"] == context.chapter), "")
-    lines = [f"[{title}, 당신의 입장]", PERSPECTIVE_INTRO.format(character_name=character["name"])]
+    lines = [f"[{title}, 당신의 입장]", PERSPECTIVE_INTRO.format(character_name=character["name"])] if groups else []
     for heading in sorted(groups, key=lambda text: not text.startswith("당신")):  # 자기 말과 마음을 먼저 둔다
         lines += [f"{heading}:", *groups[heading]]
     if context.private_paragraph_ids:

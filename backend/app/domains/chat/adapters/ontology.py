@@ -41,7 +41,7 @@ class OntologyPerspectives:
     def __init__(self, book_id: str, chapter: int, assertions: list[_Assertion], paragraphs: dict[str, str]):
         self.book_id = book_id
         self.chapter = chapter
-        self._paragraphs = {pid: _squash(text) for pid, text in paragraphs.items()}
+        self._paragraphs = {pid: squash(text) for pid, text in paragraphs.items()}
         self._assertions = sorted(assertions, key=lambda item: (item.at, item.id))
 
     def context(
@@ -83,15 +83,19 @@ class OntologyPerspectives:
             unseen_paragraph_ids=frozenset(private - present),
         )
 
+    def locate(self, book_id: str, chapter: int, text: str) -> str | None:
+        """잘린 조각의 문단 찾기는 문단별 표(KnowledgeMap)가 맡는다."""
+        return None
+
     def _matches(self, pid: str, text: str) -> bool:
         """발췌 본문이 원문 그대로인지. 뒤가 잘린 발췌는 충분히 길 때만 인정한다."""
-        original, shown = self._paragraphs.get(pid, ""), _squash(text)
+        original, shown = self._paragraphs.get(pid, ""), squash(text)
         return bool(original) and (
             shown == original or (len(shown) >= MIN_PARTIAL_CHARS and original.startswith(shown))
         )
 
 
-def _squash(text: str) -> str:
+def squash(text: str) -> str:
     return " ".join(text.split())
 
 
@@ -140,7 +144,7 @@ def _extract(graph, corpus_dir: Path) -> OntologyPerspectives:
     chapter_node = next(graph.subjects(RDF.type, bm.Chapter))
     book_id = str(one(one(chapter_node, "inBook"), "bookId"))
     chapter = int(one(chapter_node, "chapterNumber"))
-    source = _read_source(corpus_dir / book_id / f"ch{chapter:02d}" / "text.md", str(one(chapter_node, "sourceBlob")))
+    source = read_source(corpus_dir / book_id / f"ch{chapter:02d}" / "text.md", str(one(chapter_node, "sourceBlob")))
     paragraphs = dict(PARAGRAPH.findall(source))
 
     assertions = []
@@ -183,7 +187,7 @@ def _character_id(graph, bm, node) -> str:
     return str(graph.value(node, bm.repoCharacterId) or "")
 
 
-def _read_source(path: Path, blob: str) -> str:
+def read_source(path: Path, blob: str) -> str:
     """원문을 읽는다. 주석을 단 원문과 같은지 git blob SHA 로 확인한다(줄바꿈 차이는 무시)."""
     if not path.is_file():
         raise OntologyError("온톨로지가 가리키는 원문이 없습니다")

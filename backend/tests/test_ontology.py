@@ -167,7 +167,7 @@ def test_relation_card_about_an_unseen_event_is_removed_too():
     card = "[WN-REL-01-011] (Dreamer -> self) walks about all night. Evidence: WN-01-057."
     shared = "[WN-REL-01-010] (girl -> Dreamer) agrees to meet him. Evidence: WN-01-043, WN-01-045."
     evidence = [service.Evidence(chapter=1, chapter_title="첫째 밤", excerpt=f"제목\n{shared}\n\n{card}", paragraph_ids=[])]
-    text = service._without_unseen(evidence, frozenset({"WN-01-057"}))[0].excerpt
+    text = service._without_unseen(evidence, frozenset({"WN-01-057"}), {})[0][0].excerpt
     assert "walks about" not in text and shared in text
     assert "walks about" in evidence[0].excerpt  # 원래 근거는 바꾸지 않는다
 
