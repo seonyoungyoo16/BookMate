@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookMate 구조</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1f2a33; --sub: #4d5a65; --mute: #66727d; --line: #d5dade; --soft: #f3f5f6; --paper: #fff;
+  --rag: #a8412a; --rag-bg: #fbeeea;
+  --onto: #2a5b8c; --onto-bg: #e9f1f9;
+  --llm: #7d5c08; --llm-bg: #faf3de;
+  --app: #44525e; --app-bg: #eef1f3;
+  --db: #2f6b47; --db-bg: #e8f3ec;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+  --pad: clamp(16px, 2.2vw, 40px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.65 Pretendard, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, dl, dd, table { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+code { font-family: var(--mono); font-size: .9em; }
+:focus-visible { outline: 3px solid #2a5b8c; outline-offset: 2px; }
+
+/* 머리말과 탭 */
+.top { padding: 22px var(--pad) 0; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 32px; }
+.top h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; font-size: 14px; color: var(--sub); }
+.keys li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: var(--c); vertical-align: -1px; }
+.tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; margin-top: 16px; padding: 0 var(--pad); background: var(--paper); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; padding: 12px 16px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 16px; font-weight: 600; color: var(--sub); }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab:focus-visible { outline-offset: -4px; }
+.panel { padding: 26px var(--pad) 64px; }
+.panel > section + section { margin-top: 44px; }
+h2 { font-size: 21px; line-height: 1.4; letter-spacing: -.01em; }
+h3 { font-size: 16px; }
+.lead { margin-top: 4px; max-width: 110ch; color: var(--sub); }
+.note { margin-top: 12px; max-width: 130ch; font-size: 14px; color: var(--mute); }
+
+/* 고르기 단추 */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 16px 0; }
+.seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.seg > span { margin-right: 4px; font-size: 14px; color: var(--sub); }
+.seg button, .plain { min-height: 38px; padding: 6px 14px; border: 1px solid #b9c1c8; border-radius: 6px; background: var(--paper); font-size: 14px; }
+.seg button:hover, .plain:hover { border-color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* 표 */
+table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+th, td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { font-size: 14px; color: var(--sub); border-bottom-color: var(--ink); }
+tbody th { font-weight: 650; }
+td.num { font-variant-numeric: tabular-nums; }
+td code { color: var(--sub); }
+
+/* 가로로 넓은 그림 */
+.wide { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.wide svg { display: block; width: 100%; height: auto; }
+.swipe { display: none; font-size: 14px; color: var(--mute); margin-bottom: 8px; }
+
+/* 1. 클래스 */
+.class-view { display: grid; gap: 20px; }
+.class-view svg { min-width: 1240px; }
+.cls { cursor: pointer; }
+.cls:focus-visible { outline: none; }
+.cls:focus-visible .frame, .cls.is-on .frame { stroke-width: 3; }
+.dim { opacity: .16; }
+.info { padding: 16px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.info h3 { font: 700 17px/1.4 var(--mono); }
+.info p + p, .info dl { margin-top: 8px; }
+.info dt { margin-top: 10px; font-size: 14px; color: var(--mute); }
+.class-view .info { position: sticky; bottom: 12px; box-shadow: 0 6px 24px rgba(31, 42, 51, .14); }
+@media (max-width: 1699px) {
+  .class-view .info { padding: 12px 16px; font-size: 14px; }
+  .class-view .info p, .class-view .info dl { margin-top: 2px; }
+  .class-view .info dl { display: flex; flex-wrap: wrap; gap: 2px 28px; }
+  .class-view .info dl div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .class-view .info dt { margin: 0; }
+}
+@media (min-width: 1700px) {
+  .class-view { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .class-view .info { top: 72px; bottom: auto; box-shadow: none; }
+}
+
+/* 2. 인덱싱 */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px; margin-top: 18px; }
+.stage { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage:not(:last-child)::after { content: "→"; position: absolute; right: -40px; top: 50%; width: 40px; text-align: center; transform: translateY(-50%); font-size: 22px; line-height: 1; color: var(--mute); }
+.stage > h3 span { display: block; font-weight: 400; font-size: 14px; color: var(--sub); }
+.bit { flex: 1; padding: 12px 14px; border: 1px solid var(--c, var(--line)); border-radius: 8px; background: var(--b, var(--soft)); }
+.bit b { display: block; font-size: 14px; }
+.bit pre { margin: 6px 0 0; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sets { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
+.grid { display: grid; gap: 2px; }
+.grid i { height: var(--h); border-radius: 2px; background: var(--app-bg); }
+.grid i.on { background: #d59a8b; }
+.grid i.sel { background: #cfd6db; }
+.grid i.on.sel { background: var(--rag); }
+.grid b { font-size: 13px; font-weight: 500; color: var(--sub); align-self: center; white-space: nowrap; padding-right: 8px; }
+.pick { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.pick input { flex: 1; min-width: 0; height: 32px; accent-color: var(--rag); }
+.files { font: 13px/1.75 var(--mono); max-height: 330px; overflow: auto; margin-top: 8px; padding: 12px 14px; background: var(--soft); border-radius: 8px; list-style: none; }
+.files li:first-child { font-weight: 700; }
+.files li + li { padding-left: 18px; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px 36px; margin-top: 16px; }
+.counts div { min-width: 120px; }
+.counts dt { font-size: 14px; color: var(--sub); }
+.counts dd { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.steps { margin-top: 14px; padding-left: 24px; max-width: 120ch; }
+.steps li + li { margin-top: 8px; }
+
+/* 3. 질문 처리 */
+.process { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 32px; align-items: start; }
+.lanes { position: relative; }
+.lane-heads, .step { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.lane-heads { position: sticky; top: 53px; z-index: 3; background: var(--paper); border-bottom: 2px solid var(--ink); }
+.lane-heads span { padding: 8px 4px; text-align: center; font-size: 14px; font-weight: 700; color: var(--c); }
+.lanes > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.step { padding: 11px 0; position: relative; }
+.step button { grid-column: var(--l); position: relative; z-index: 1; margin: 0 6px; min-height: 50px; padding: 7px 9px; border: 1.5px solid var(--c); border-radius: 7px; background: var(--b); font-size: 14px; line-height: 1.4; text-align: center; }
+.step button small { display: none; }
+.step button[aria-pressed="true"] { background: var(--c); color: #fff; }
+.step.loop::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; border-left: 3px solid var(--ink); }
+.step.loop.first::after { content: "인물마다 반복"; position: absolute; left: 0; top: -4px; font-size: 13px; font-weight: 700; background: var(--paper); padding-right: 6px; z-index: 2; }
+.process .info { position: sticky; top: 72px; }
+.process .info pre, .talk pre { margin: 4px 0 0; padding: 10px 12px; background: var(--soft); border-radius: 6px; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* 4. 배치 */
+#map svg { min-width: 1120px; }
+.pin { display: inline-block; min-width: 34px; padding: 1px 7px; border-radius: 5px; background: var(--c); color: #fff; font: 700 14px/1.6 var(--mono); text-align: center; }
+.paras { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; margin-top: 14px; }
+.paras span { position: relative; padding: 7px 0; border-radius: 5px; text-align: center; font: 13px/1.3 var(--mono); background: var(--soft); border: 2px solid transparent; }
+.paras .view { background: var(--onto-bg); color: #1d466e; }
+.paras .warn { background: var(--llm-bg); color: #5e4504; }
+.paras .gone { background: repeating-linear-gradient(135deg, #fff 0 5px, #e3e7ea 5px 8px); color: var(--sub); text-decoration: line-through; }
+.paras .hit { border-color: var(--rag); }
+.marks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; list-style: none; padding: 0; font-size: 14px; color: var(--sub); }
+.marks i { display: inline-block; width: 26px; height: 16px; margin-right: 7px; border-radius: 4px; border: 2px solid transparent; vertical-align: -3px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; margin-top: 18px; }
+.talk { border-top: 2px solid var(--c); padding-top: 12px; }
+.talk p { margin-top: 6px; max-width: 62ch; }
+.talk .st { font-size: 14px; color: var(--sub); }
+
+@media (max-width: 1279px) {
+  .flow { gap: 34px 40px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stage:nth-child(3)::after { content: none; }
+  .process { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
+  .sets { grid-template-columns: minmax(0, 1fr) 300px; }
+  .swipe { display: block; }
+}
+@media (max-width: 860px) {
+  .top h1 { font-size: 23px; }
+  .tab { padding: 12px 10px; font-size: 15px; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .stage:not(:last-child)::after, .stage:nth-child(3)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -30px; transform: translateX(-50%); }
+  .sets, .process, .two { grid-template-columns: minmax(0, 1fr); }
+  .lane-heads, .lanes > svg { display: none; }
+  .step { display: block; padding: 5px 0; }
+  .step.loop { padding-left: 12px; }
+  .step.loop::before { left: 0; }
+  .step.loop.first { padding-top: 30px; }
+  .step.loop.first::after { left: 12px; top: 4px; }
+  .step button { display: block; width: 100%; margin: 0; padding: 10px 14px; text-align: left; font-size: 15px; }
+  .step button small { display: block; font-size: 13px; color: var(--c); font-weight: 700; }
+  .step button[aria-pressed="true"] small { color: #fff; }
+  .process .info { position: static; margin: 6px 0 10px; }
+  .class-view .info dl div:not(:last-child) { display: none; }
+  table, tbody, tr, td, tbody th { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  th, td { padding: 0; border: 0; }
+  td { margin-top: 8px; }
+  td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--mute); }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>BookMate 구조</h1>
+  <ul class="keys" aria-label="색이 뜻하는 것">
+    <li style="--c:var(--app)">화면·백엔드</li>
+    <li style="--c:var(--rag)">AutoRAG</li>
+    <li style="--c:var(--onto)">온톨로지</li>
+    <li style="--c:var(--llm)">언어 모델</li>
+    <li style="--c:var(--db)">저장소</li>
+  </ul>
+</header>
+<div class="tabs" role="tablist" aria-label="보기">
+  <button class="tab" role="tab" id="tab-class" aria-controls="p-class">1. 클래스 다이어그램</button>
+  <button class="tab" role="tab" id="tab-index" aria-controls="p-index">2. 도서 데이터 인덱싱</button>
+  <button class="tab" role="tab" id="tab-question" aria-controls="p-question">3. 질문 처리 공정</button>
+  <button class="tab" role="tab" id="tab-placement" aria-controls="p-placement">4. AutoRAG·온톨로지 배치</button>
+</div>
+
+<main>
+<div class="panel" role="tabpanel" id="p-class" aria-labelledby="tab-class" tabindex="-1">
+  <section>
+    <h2>대화 로직은 포트만 알고, AutoRAG·모델·온톨로지는 어댑터가 맡는다</h2>
+    <p class="lead">백엔드의 대화 도메인(<code>backend/app/domains/chat</code>)이다. 상자를 누르면 맡은 일과 연결된 클래스가 보인다.</p>
+    <div class="bar"><div class="seg" id="class-filter"><span>강조할 부분</span></div></div>
+    <p class="swipe">그림은 좌우로 밀어 볼 수 있다.</p>
+    <div class="class-view"><div class="wide" id="class-svg"></div><aside class="info" id="class-info" aria-live="polite"></aside></div>
+    <p class="note">예외 클래스, 색인 상태·원문 보기·대화 기록 응답 스키마, 단체 대화용 <code>SpeakerReply</code>는 그림에서 뺐다. 라우터·서비스·crud는 클래스가 아니라 함수 모음이라 «module»로 적었다.</p>
+  </section>
+</div>
+
+<div class="panel" role="tabpanel" id="p-index" aria-labelledby="tab-index" tabindex="-1" hidden>
+  <section>
+    <h2>독자가 읽은 범위를 폴더로 미리 만들어 놓고, 그 폴더만 검색한다</h2>
+    <p class="lead">AutoRAG의 검색 범위(scope)는 폴더 하나만 가리킬 수 있다. 그래서 고를 수 있는 장 묶음마다 폴더를 만들어 통째로 색인한다.</p>
+    <div class="flow" id="flow"></div>
+  </section>
+  <section>
+    <h2>장 묶음 살펴보기</h2>
+    <p class="lead">세로줄 하나가 폴더 하나이고, 칠한 칸이 그 폴더에 들어 있는 장이다. 줄을 누르거나 아래 막대를 움직이면 폴더 내용이 바뀐다.</p>
+    <div class="bar"><div class="seg" id="book-pick"><span>책</span></div></div>
+    <div class="sets">
+      <div>
+        <div class="grid" id="set-grid" aria-hidden="true"></div>
+        <div class="pick"><label for="set-range">묶음</label><input type="range" id="set-range" min="0" value="0"><output id="set-name" for="set-range"></output></div>
+        <p class="note" id="set-rule"></p>
+      </div>
+      <div><h3>폴더 안의 파일</h3><ul class="files" id="set-files"></ul></div>
+    </div>
+    <dl class="counts" id="counts"></dl>
+  </section>
+  <section>
+    <h2>정한 것과 이유</h2>
+    <div id="index-table"></div>
+  </section>
+  <section>
+    <h2>새 책을 넣거나 원문을 바꿨을 때</h2>
+    <ol class="steps">
+      <li>화면의 '새 책 색인하기'가 <code>POST /api/books/refresh</code>를 부르고, 백엔드가 검색 서버의 <code>/refresh</code>로 넘긴다.</li>
+      <li>진행 중인 검색이 끝난 뒤에 묶음 폴더를 다시 만든다. 검색과 색인을 한 줄로 세우므로 읽고 있던 파일이 지워지지 않는다.</li>
+      <li>내용이 바뀐 파일만 다시 임베딩한다. 2026-12-26에 검색 서버를 다시 켰을 때는 622개를 확인해 다시 색인한 파일이 0개였고 4.5초 걸렸다.</li>
+      <li>그동안 들어온 질문에는 503으로 "새 책을 색인하는 중"이라고 답하고, 끝나면 <code>/health</code>가 준비됨으로 바뀐다.</li>
+    </ol>
+  </section>
+</div>
+
+<div class="panel" role="tabpanel" id="p-question" aria-labelledby="tab-question" tabindex="-1" hidden>
+  <section>
+    <h2>질문 하나가 답이 되어 화면에 나오기까지</h2>
+    <p class="lead">위에서 아래로 시간 순서다. 조건을 바꾸면 거치는 단계가 달라지고, 단계를 누르면 주고받는 값과 실패했을 때의 동작이 나온다. 처음 상태는 화면 기본값인 깊이 찾기에, 서버 설정으로 온톨로지를 켠 경우다.</p>
+    <div class="bar" id="modes"></div>
+    <div class="process"><div class="lanes" id="lanes"></div><aside class="info" id="step-info" aria-live="polite"></aside></div>
+  </section>
+</div>
+
+<div class="panel" role="tabpanel" id="p-placement" aria-labelledby="tab-placement" tabindex="-1" hidden>
+  <section>
+    <h2>AutoRAG는 "어디에 적혀 있나"를, 온톨로지는 "이 인물이 아는 일인가"를 맡는다</h2>
+    <p class="lead">AutoRAG가 먼저 읽은 범위에서 문단을 찾고, 온톨로지는 그 결과를 인물의 입장에 맞게 거른다. 번호는 아래 표와 같다.</p>
+    <p class="swipe" style="margin-top:14px">그림은 좌우로 밀어 볼 수 있다.</p>
+    <div class="wide" id="map" style="margin-top:16px"></div>
+  </section>
+  <section>
+    <h2>그 자리에 둔 이유</h2>
+    <div id="reason-table"></div>
+    <p class="note">'여기에 둔 이유'는 코드와 주석에서 확인했다. '다른 곳에 두면'은 코드 구조에서 끌어낸 판단이고, 그렇게 바꿔 실험하지는 않았다.</p>
+  </section>
+  <section>
+    <h2>둘의 역할 차이</h2>
+    <div id="role-table"></div>
+  </section>
+  <section>
+    <h2>같은 문단도 인물에 따라 다르게 건넨다</h2>
+    <p class="lead">『백야』 첫째 밤 57문단이다. 아가씨는 몽상가가 혼자 있던 장면을 알 수 없으므로 그 문단의 본문을 받지 않는다.</p>
+    <div class="bar"><div class="seg" id="who-pick"><span>말하는 인물</span></div></div>
+    <div class="paras" id="paras"></div>
+    <ul class="marks">
+      <li><i style="background:var(--onto-bg)"></i>아는 관점의 근거</li>
+      <li><i style="background:var(--llm-bg)"></i>본문은 주되 상대의 속마음은 말하지 않게 함</li>
+      <li><i style="background:repeating-linear-gradient(135deg,#fff 0 5px,#e3e7ea 5px 8px)"></i>본문을 뺌</li>
+      <li><i style="background:var(--soft)"></i>관점 기록 없음, 본문 그대로</li>
+      <li><i style="border-color:var(--rag)"></i>아래 질문에서 AutoRAG가 찾은 문단</li>
+    </ul>
+    <p class="note" id="para-sum" aria-live="polite"></p>
+    <h3 style="margin-top:26px">아가씨에게 "헤어진 뒤에 그 남자는 밤새 뭘 했어?"라고 물었을 때</h3>
+    <div class="two">
+      <div class="talk" style="--c:var(--rag)"><h3>AutoRAG만</h3><p>"헤어진 뒤에 나는 밤새 길을 걷었어. 어디로 가야 할지 모르고, 집으로 돌아가기 싫었어."</p><p class="st">몽상가의 밤 산책(57문단)을 자기 일처럼 말했다. 답의 앞부분만 옮겼다.</p></div>
+      <div class="talk" style="--c:var(--onto)"><h3>AutoRAG + 온톨로지</h3><p>"아직 모른다."</p><p class="st">57문단 본문을 받지 않아 모른다고 답했다.</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>재 본 효과</h2>
+    <div id="effect-table"></div>
+    <p class="note">모두 로컬 <code>qwen3:4b-instruct</code> 결과다. 위 두 줄은 『백야』 질문 27개를 한 번씩, 나머지는 첫째 밤 질문 11개를 세 번씩 물었다. 온톨로지 규칙을 다듬을 때 본 질문이 섞여 있어 전체 통과 수치는 유리하게 나왔고, 규칙을 고정한 뒤 처음 돌린 질문만 보면 6/15에서 10/15다. 판정도 규칙을 만든 쪽이 했다. 그래서 온톨로지는 기본으로 꺼 둔다.</p>
+  </section>
+</div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const COLOR = { app: "#44525e", rag: "#a8412a", onto: "#2a5b8c", llm: "#7d5c08", db: "#2f6b47" };
+const TINT = { app: "#eef1f3", rag: "#fbeeea", onto: "#e9f1f9", llm: "#faf3de", db: "#e8f3ec" };
+
+/** 표. 셀 하나에 값 하나, 좁은 화면에서는 줄마다 이름표를 붙여 쌓는다. rows 의 첫 칸은 행 제목(HTML 허용). */
+function table(id, heads, rows) {
+  $(id).innerHTML = `<table><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${r.map((c, i) => (i ? `<td data-label="${esc(heads[i])}">${c}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`)
+    .join("")}</tbody></table>`;
+}
+/** 하나만 고르는 단추 묶음 */
+function segment(box, options, value, onPick) {
+  const buttons = options.map(([key, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", key === value);
+    b.onclick = () => { buttons.forEach((x) => x.setAttribute("aria-pressed", x === b)); onPick(key); };
+    box.append(b);
+    return b;
+  });
+}
+
+/* ---------- 탭 ---------- */
+const tabs = [...document.querySelectorAll(".tab")];
+const nameOf = (tab) => tab.id.slice(4);
+function openTab(name) {
+  if (!tabs.some((t) => nameOf(t) === name)) name = "class";
+  for (const t of tabs) {
+    const on = nameOf(t) === name;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    $("p-" + nameOf(t)).hidden = !on;
+    if (on) t.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  if (name === "question") drawLinks();
+  window.scrollTo(0, 0);
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => { history.replaceState(null, "", "#" + nameOf(t)); openTab(nameOf(t)); };
+  t.onkeydown = (e) => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    next.click();
+    next.focus();
+  };
+});
+window.addEventListener("hashchange", () => openTab(location.hash.slice(1)));
+
+/* ---------- 1. 클래스 다이어그램 ---------- */
+// x, y, w: 자리 / st: 종류 / a: 속성 / m: 메서드 / g: 강조 묶음
+const BOX = [
+  { id: "router", n: "router.py", st: "module", k: "app", x: 30, y: 50, w: 270, g: "rag onto llm db", f: "router.py", d: "HTTP 요청을 받아 서비스에 넘긴다. 설정값으로 어댑터를 만들어 포트 자리에 끼우는 곳도 여기다.",
+    m: ["chat()", "chat_stream()", "refresh_books()", "index_status()", "get_chapter()", "get_messages()", "get_search(): SearchPort", "get_index(): IndexPort", "get_llm(): LlmPort", "get_perspectives()"] },
+  { id: "ChatRequest", n: "ChatRequest", st: "CamelModel", k: "app", x: 30, y: 340, w: 270, g: "", f: "schemas.py", d: "화면이 보내는 질문 하나. 대화 상대는 1~4명이고, 예전 방식인 character_id 하나도 받아 목록으로 바꾼다.",
+    a: ["book_id: str", "character_ids: list[str]", "character_id: str | None", "chapters: list[int]", "question: str", "session_id: str | None", "rag_enabled: bool = True", "deep: bool = False"] },
+  { id: "ChatResponse", n: "ChatResponse", st: "CamelModel", k: "app", x: 30, y: 594, w: 270, g: "", f: "schemas.py", d: "완성된 답 하나. cited_ids에는 모델이 인용한 번호 중 실제로 찾은 근거와 맞는 것만 들어간다.",
+    a: ["session_id: str", "reply: str", "interpretation: str", "evidence: list[Evidence]", "trace: list[dict]", "status: str", "cited_ids: list[str]"] },
+  { id: "Evidence", n: "Evidence", st: "CamelModel", k: "rag", x: 30, y: 830, w: 270, g: "rag onto", f: "schemas.py", d: "AutoRAG가 찾은 발췌 하나. 최대 6개, 하나에 1,500자까지 쓴다. 관계 카드는 카드가 가리키는 원문 문단 번호로 바꿔 담는다.",
+    a: ["chapter: int", "chapter_title: str", "excerpt: str", "paragraph_ids: list[str]"] },
+  { id: "service", n: "service.py", st: "module", k: "app", x: 384, y: 50, w: 280, g: "rag onto llm db", f: "service.py", d: "질문 처리 순서를 정하는 곳이다. 외부 시스템은 포트로만 부르므로 AutoRAG나 모델을 바꿔도 이 파일은 그대로다.",
+    m: ["chat(): ChatResponse", "chat_stream(): Iterator[dict]", "_prepare(): Turn", "_find_speakers()", "_build_evidence()", "_find_perspectives()", "_speaker_messages()", "_answer_or_retry()", "_check_citations()", "_save()"] },
+  { id: "Turn", n: "Turn", st: "dataclass", k: "app", x: 384, y: 340, w: 280, g: "rag onto db", f: "service.py", d: "질문 한 번에 필요한 재료 묶음. 검색은 한 번만 하고, 말할 인물이 여럿이면 이 재료를 함께 쓴다.",
+    a: ["session: ChatSession", "trace: list[dict]", "evidence: list[Evidence]", "book: dict", "speakers: list[dict]", "chapter_titles: str", "history: list[Message]", "question: str", "perspectives: dict[str, …]"] },
+  { id: "crud", n: "crud.py", st: "module", k: "db", x: 384, y: 640, w: 280, g: "db", f: "crud.py", d: "세션과 메시지를 읽고 쓴다. commit은 하지 않고 서비스가 한다.",
+    m: ["get_session()", "create_session()", "add_message()", "list_messages(last)"] },
+  { id: "ChatSession", n: "ChatSession", st: "ORM · sessions", k: "db", x: 384, y: 830, w: 280, g: "db", f: "models.py", d: "대화 하나. 작품·상대·장 선택에 묶이므로 셋 중 하나라도 바뀌면 새 세션을 만든다.",
+    a: ["id: UUID", "book_id: str", "character_id: str", "chapters: list[int]", "created_at: datetime"] },
+  { id: "Message", n: "Message", st: "ORM · messages", k: "db", x: 384, y: 1040, w: 280, g: "db", f: "models.py", d: "말 한 마디. 인물의 답에는 근거와 처리 기록(trace)을 함께 남겨, 나중에 무엇을 보고 답했는지 확인할 수 있다.",
+    a: ["id: int", "session_id: UUID", "role: str", "content: str", "interpretation: str | None", "evidence: list", "trace: list", "status: str | None", "created_at: datetime"] },
+  { id: "SearchPort", n: "SearchPort", st: "Protocol", k: "rag", x: 756, y: 50, w: 280, g: "rag", f: "ports.py", d: "고른 장 안에서 검색해 달라는 약속. deep이 참이면 AutoRAG Agent가 반복해서 찾는다.", m: ["search(queries, …): dict"] },
+  { id: "IndexPort", n: "IndexPort", st: "Protocol", k: "rag", x: 756, y: 210, w: 280, g: "rag", f: "ports.py", d: "색인 상태를 묻고 다시 색인해 달라는 약속.", m: ["status(): dict", "refresh(): dict"] },
+  { id: "LlmPort", n: "LlmPort", st: "Protocol", k: "llm", x: 756, y: 370, w: 280, g: "llm", f: "ports.py", d: "언어 모델을 부르는 약속. 검색어 만들기는 complete, 화면에 흘려보내는 답은 stream을 쓴다.", m: ["complete(messages, …): str", "stream(messages, …)"] },
+  { id: "PerspectivePort", n: "PerspectivePort", st: "Protocol", k: "onto", x: 756, y: 570, w: 280, g: "onto", f: "ports.py", d: "한 인물이 알아도 되고, 근거 문단이 이번 검색 결과로 확인되는 관점만 돌려주는 약속. 줄 것이 없으면 None이다.", m: ["context(book_id, …)"] },
+  { id: "PerspectiveContext", n: "PerspectiveContext", st: "dataclass", k: "onto", x: 756, y: 700, w: 280, g: "onto", f: "ports.py", d: "한 인물에게 줄 관점 목록과, 그 인물이 알 수 없는 문단 번호. unseen은 본문을 빼고 private는 말하지 말라고 알린다.",
+    a: ["chapter: int", "perspectives: tuple[…]", "private_paragraph_ids: tuple", "unseen_paragraph_ids: frozenset"] },
+  { id: "Perspective", n: "Perspective", st: "dataclass", k: "onto", x: 756, y: 890, w: 280, g: "onto", f: "ports.py", d: "한 인물이 말하거나 느끼거나 본 것 하나. 사실이라는 보증이 아니라 그 인물의 관점이다. belief와 revised는 OWL-RL 추론으로 얻는다.",
+    a: ["speaker_id: str", "speaker_label: str", "subject_id: str", "claim: str", "stance: str", "mode: str", "belief: bool", "revised: bool", "paragraph_ids: tuple[str, …]"] },
+  { id: "AutoRagSearch", n: "AutoRagSearch", st: "adapter", k: "rag", x: 1118, y: 50, w: 290, g: "rag", f: "adapters/autorag.py", d: "검색 서버의 /search를 HTTP로 부른다. 연결 실패나 오류 응답은 ExternalServiceError 하나로 바꾼다.", a: ["_url: str", "_timeout: float = 180.0"], m: ["search(queries, …): dict"] },
+  { id: "AutoRagIndex", n: "AutoRagIndex", st: "adapter", k: "rag", x: 1118, y: 210, w: 290, g: "rag", f: "adapters/autorag.py", d: "검색 서버의 /health와 /refresh를 부른다.", a: ["_base: str"], m: ["status(): dict", "refresh(): dict"] },
+  { id: "OpenAiLlm", n: "OpenAiLlm", st: "adapter", k: "llm", x: 1118, y: 370, w: 290, g: "llm", f: "adapters/llm.py", d: "OpenAI 호환 모델을 부른다. 주소·키·모델 이름은 환경변수로 받고, 답 길이는 기본 600토큰에서 끊는다.", a: ["_client: OpenAI", "model: str", "_extra: dict"], m: ["complete(messages, …): str", "stream(messages, …)"] },
+  { id: "OntologyPerspectives", n: "OntologyPerspectives", st: "adapter", k: "onto", x: 1118, y: 570, w: 290, g: "onto", f: "adapters/ontology.py", d: "서버가 켜질 때 OWL 파일을 읽어 검증·추론한 결과를 목록으로 들고 있다가, 질문마다 그 목록만 거른다.", a: ["book_id: str", "chapter: int", "_paragraphs: dict[str, str]", "_assertions: list[_Assertion]"], m: ["context(book_id, …)", "_matches(pid, text): bool"] },
+  { id: "_Assertion", n: "_Assertion", st: "dataclass", k: "onto", x: 1118, y: 810, w: 290, g: "onto", f: "adapters/ontology.py", d: "그래프에서 꺼낸 관점 진술 하나. 누가 알아도 되는지(allowed) 같은 내부 값은 어댑터 밖으로 내보내지 않는다.",
+    a: ["id: str", "speaker_id: str", "allowed: frozenset[str]", "evidence: frozenset[str]", "at: int", "revises: frozenset[str]", "interpretation: bool", "view: Perspective"] },
+];
+// t: impl 구현 / dep 의존 / comp 포함 / assoc 연관. p: 지나는 점
+const EDGE = [
+  { s: "router", e: "service", t: "dep", p: [[300, 90], [384, 90]], l: "호출", at: [342, 82] },
+  { s: "router", e: "ChatRequest", t: "dep", p: [[165, 290], [165, 340]], l: "받음", at: [186, 320] },
+  { s: "service", e: "Turn", t: "dep", p: [[524, 290], [524, 340]], l: "만듦", at: [545, 320] },
+  { s: "service", e: "ChatResponse", t: "dep", p: [[384, 220], [322, 220], [322, 680], [300, 680]] },
+  { s: "service", e: "crud", t: "dep", p: [[384, 250], [360, 250], [360, 690], [384, 690]] },
+  { s: "service", e: "SearchPort", t: "dep", p: [[664, 90], [756, 90]], l: "사용", at: [710, 82] },
+  { s: "service", e: "IndexPort", t: "dep", p: [[664, 130], [732, 130], [732, 258], [756, 258]] },
+  { s: "service", e: "LlmPort", t: "dep", p: [[664, 150], [720, 150], [720, 418], [756, 418]] },
+  { s: "service", e: "PerspectivePort", t: "dep", p: [[664, 170], [708, 170], [708, 610], [756, 610]] },
+  { s: "Turn", e: "Evidence", t: "comp", p: [[384, 500], [334, 500], [334, 900], [300, 900]], l: "0..6", at: [317, 892] },
+  { s: "Turn", e: "PerspectiveContext", t: "comp", p: [[664, 520], [698, 520], [698, 760], [756, 760]], l: "0..4", at: [738, 752] },
+  { s: "Turn", e: "ChatSession", t: "assoc", p: [[664, 545], [686, 545], [686, 900], [664, 900]] },
+  { s: "crud", e: "ChatSession", t: "dep", p: [[524, 772], [524, 830]], l: "읽고 씀", at: [552, 806] },
+  { s: "crud", e: "Message", t: "dep", p: [[384, 745], [346, 745], [346, 1150], [384, 1150]] },
+  { s: "ChatSession", e: "Message", t: "comp", p: [[524, 980], [524, 1040]], l: "0..*", at: [545, 1032] },
+  { s: "ChatResponse", e: "Evidence", t: "comp", p: [[165, 780], [165, 830]], l: "0..6", at: [186, 822] },
+  { s: "AutoRagSearch", e: "SearchPort", t: "impl", p: [[1118, 90], [1036, 90]], l: "구현", at: [1080, 82] },
+  { s: "AutoRagIndex", e: "IndexPort", t: "impl", p: [[1118, 258], [1036, 258]] },
+  { s: "OpenAiLlm", e: "LlmPort", t: "impl", p: [[1118, 418], [1036, 418]] },
+  { s: "OntologyPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 610], [1036, 610]] },
+  { s: "PerspectivePort", e: "PerspectiveContext", t: "dep", p: [[896, 648], [896, 700]], l: "돌려줌", at: [922, 678] },
+  { s: "PerspectiveContext", e: "Perspective", t: "comp", p: [[896, 832], [896, 890]], l: "0..*", at: [917, 882] },
+  { s: "OntologyPerspectives", e: "_Assertion", t: "comp", p: [[1263, 752], [1263, 810]], l: "1..*", at: [1284, 802] },
+  { s: "_Assertion", e: "Perspective", t: "comp", p: [[1118, 960], [1036, 960]], l: "1", at: [1052, 952] },
+  ...[["AutoRagSearch", 130], ["AutoRagIndex", 290], ["OpenAiLlm", 460], ["OntologyPerspectives", 660]].map(([e, y], i) => ({
+    s: "router", e, t: "dep", p: [[165, 50], [165, 24], [1430, 24], [1430, y], [1408, y]], ...(i ? {} : { l: "설정값으로 어댑터를 만듦", at: [780, 17] }),
+  })),
+];
+const LINE = 18, HEAD = 46;
+const heightOf = (b) => HEAD + [b.a, b.m].reduce((h, list) => h + (list ? list.length * LINE + 14 : 0), 0);
+function drawClasses() {
+  const S = "#44525e";
+  let out = `<svg viewBox="0 0 1448 1290" role="group" aria-label="대화 도메인 클래스 다이어그램" font-family="inherit"><defs>
+    <marker id="m-dep" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="${S}" stroke-width="1.6"/></marker>
+    <marker id="m-impl" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#fff" stroke="${S}" stroke-width="1.6"/></marker>
+    <marker id="m-comp" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5 L8 1 L16 5 L8 9 Z" fill="${S}"/></marker></defs>`;
+  const styleOf = { dep: 'stroke-dasharray="6 4" marker-end="url(#m-dep)"', impl: 'stroke-dasharray="6 4" marker-end="url(#m-impl)"', comp: 'marker-start="url(#m-comp)"', assoc: 'marker-end="url(#m-dep)"' };
+  for (const e of EDGE) {
+    const d = "M" + e.p.map((p) => p.join(" ")).join(" L");
+    out += `<g class="edge" data-s="${e.s}" data-e="${e.e}"><path d="${d}" fill="none" stroke="#fff" stroke-width="7"/><path d="${d}" fill="none" stroke="${S}" stroke-width="1.5" ${styleOf[e.t]}/>${e.l ? `<text x="${e.at[0]}" y="${e.at[1]}" text-anchor="middle" font-size="13" fill="#4d5a65">${e.l}</text>` : ""}</g>`;
+  }
+  for (const b of BOX) {
+    const h = heightOf(b), c = COLOR[b.k];
+    let y = b.y + HEAD;
+    out += `<g class="cls" tabindex="0" role="button" aria-label="${b.n}" data-id="${b.id}"><rect class="frame" x="${b.x}" y="${b.y}" width="${b.w}" height="${h}" rx="5" fill="#fff" stroke="${c}" stroke-width="1.5"/>
+      <path d="M${b.x} ${b.y + HEAD} V${b.y + 5} q0 -5 5 -5 H${b.x + b.w - 5} q5 0 5 5 V${b.y + HEAD} Z" fill="${TINT[b.k]}" stroke="${c}" stroke-width="1.5"/>
+      <text x="${b.x + b.w / 2}" y="${b.y + 17}" text-anchor="middle" font-size="13" fill="${c}">«${b.st}»</text>
+      <text x="${b.x + b.w / 2}" y="${b.y + 36}" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1f2a33"${b.st === "Protocol" ? ' font-style="italic"' : ""}>${b.n}</text>`;
+    for (const list of [b.a, b.m]) {
+      if (!list) continue;
+      if (y > b.y + HEAD) out += `<path d="M${b.x} ${y} H${b.x + b.w}" stroke="${c}" stroke-width="1"/>`;
+      list.forEach((t, i) => { out += `<text class="mem" x="${b.x + 12}" y="${y + 20 + i * LINE}" font-size="13" font-family="ui-monospace,Cascadia Mono,Consolas,monospace" fill="#1f2a33">${esc(t)}</text>`; });
+      y += list.length * LINE + 14;
+    }
+    out += "</g>";
+  }
+  out += '<g font-size="14" fill="#1f2a33"><text x="30" y="1042" font-weight="700">선이 뜻하는 것</text>';
+  [["impl", "포트를 구현한다"], ["dep", "부르거나 만든다"], ["comp", "안에 담고 있다"], ["assoc", "가리킨다"]].forEach(([t, l], i) => {
+    const y = 1072 + i * 30;
+    out += `<path d="M30 ${y} H100" fill="none" stroke="${S}" stroke-width="1.5" ${styleOf[t]}/><text x="116" y="${y + 5}">${l}</text>`;
+  });
+  $("class-svg").innerHTML = out + "</g></svg>";
+}
+let classGroup = "all", classPick = "service";
+function paintClasses(focusPick) {
+  const near = new Set([classPick]);
+  EDGE.forEach((e) => { if (e.s === classPick) near.add(e.e); if (e.e === classPick) near.add(e.s); });
+  const groupOf = Object.fromEntries(BOX.map((b) => [b.id, classGroup === "all" || b.g.split(" ").includes(classGroup)]));
+  const lit = (id) => (focusPick ? near.has(id) : groupOf[id]);
+  document.querySelectorAll(".cls").forEach((g) => { g.classList.toggle("dim", !lit(g.dataset.id)); g.classList.toggle("is-on", g.dataset.id === classPick); });
+  document.querySelectorAll(".edge").forEach((g) => g.classList.toggle("dim", focusPick ? g.dataset.s !== classPick && g.dataset.e !== classPick : !(lit(g.dataset.s) && lit(g.dataset.e))));
+  const b = BOX.find((x) => x.id === classPick);
+  const names = (key, other) => [...new Set(EDGE.filter((e) => e[key] === classPick).map((e) => e[other]))].map((id) => BOX.find((x) => x.id === id).n).join(", ");
+  const out = names("s", "e"), into = names("e", "s");
+  $("class-info").innerHTML = `<h3>${b.n}</h3><p>${esc(b.d)}</p><dl>${out ? `<div><dt>나가는 선</dt><dd>${out}</dd></div>` : ""}${into ? `<div><dt>들어오는 선</dt><dd>${into}</dd></div>` : ""}<div><dt>파일</dt><dd><code>chat/${b.f}</code></dd></div></dl>`;
+}
+drawClasses();
+segment($("class-filter"), [["all", "전체"], ["rag", "AutoRAG"], ["onto", "온톨로지"], ["llm", "언어 모델"], ["db", "저장소"]], "all", (g) => { classGroup = g; paintClasses(false); });
+$("class-svg").addEventListener("click", (e) => { const g = e.target.closest(".cls"); if (g) classPick = g.dataset.id; paintClasses(!!g); });
+$("class-svg").addEventListener("keydown", (e) => { const g = e.target.closest(".cls"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); classPick = g.dataset.id; paintClasses(true); } });
+paintClasses(false);
+
+/* ---------- 2. 인덱싱 ---------- */
+$("flow").innerHTML = [
+  ["원문 준비", "장마다 파일 두 개", [["app", "원문, 문단마다 번호", "ch01/text.md\n[WN-01-057] And we parted. I walked about all night; …"], ["app", "그 장만 보고 만든 관계 카드", "ch01/relations.md\n[WN-REL-01-011] (Dreamer -> self) walks about all night, … Evidence: WN-01-057."]]],
+  ["장 묶음 폴더", "읽은 범위마다 하나", [["rag", "둘째 밤까지 읽은 독자의 폴더", "sets/white-nights/s-1-2/\n  ch01.md\n  rel-ch01.md\n  ch02.md\n  rel-ch02.md"]]],
+  ["조각 나누기", "AutoRAG(MinSync)", [["rag", "줄바꿈과 문장 끝에서 자름", "chunker  line-cdc\nmax      4096\n자를 곳  \\n . ? !\n제목 문맥을 조각에 붙임"]]],
+  ["두 가지로 색인", "뜻과 낱말", [["llm", "뜻: 임베딩 벡터", "1024차원\nEMBEDDING_MODEL"], ["rag", "낱말: BM25", "language  multilingual"]]],
+  ["저장", "검색 서버의 볼륨", [["db", "벡터", "LanceDB\ndocuments.lance"], ["db", "낱말 색인", "bm25-index.inv"]]],
+].map(([h, s, bits]) => `<div class="stage"><h3>${h}<span>${s}</span></h3>${bits.map(([k, t, p]) => `<div class="bit" style="--c:var(--${k});--b:var(--${k}-bg)"><b>${t}</b><pre>${esc(p)}</pre></div>`).join("")}</div>`).join("");
+
+const BOOKS = {
+  wn: { id: "white-nights", titles: ["첫째 밤", "둘째 밤", "셋째 밤", "넷째 밤", "아침"], h: "34px" },
+  nu: { id: "notes-from-underground", titles: Array.from({ length: 21 }, (_, i) => (i < 11 ? `1부 ${i + 1}장` : `2부 ${i - 10}장`)), h: "15px" },
+};
+// server.ts 의 buildChapterSets 와 같은 규칙
+for (const b of Object.values(BOOKS)) {
+  const ids = b.titles.map((_, i) => i + 1);
+  b.sets = ids.length <= 6
+    ? Array.from({ length: (1 << ids.length) - 1 }, (_, m) => ids.filter((_, i) => (m + 1) & (1 << i)))
+    : ids.map((_, i) => ids.slice(0, i + 1));
+  b.files = b.sets.reduce((n, s) => n + s.length * 2, 0);
+}
+let book = BOOKS.wn;
+function drawSets() {
+  const grid = $("set-grid");
+  grid.style.setProperty("--h", book.h);
+  grid.style.gridTemplateColumns = `auto repeat(${book.sets.length}, minmax(0, 1fr))`;
+  grid.innerHTML = book.titles.map((t, c) => `<b>${t}</b>` + book.sets.map((s, i) => `<i data-i="${i}" class="${s.includes(c + 1) ? "on" : ""}"></i>`).join("")).join("");
+  $("set-range").max = book.sets.length - 1;
+  $("set-range").value = book === BOOKS.wn ? 2 : 1;
+  $("set-rule").textContent = book === BOOKS.wn
+    ? "6장 이하인 책은 고를 수 있는 모든 조합을 만든다. 5장이면 31개다. 지금 화면에서는 '처음부터 어디까지'만 고르므로 실제로는 그중 5개를 쓴다."
+    : "7장 이상인 책은 '처음부터 N장까지'만 만든다. 21장의 모든 조합을 만들면 폴더가 2,097,151개가 되기 때문이다. 건너뛴 범위로 물으면 검색 서버가 400으로 알려 준다.";
+  pickSet();
+}
+function pickSet() {
+  const i = +$("set-range").value, set = book.sets[i], name = "s-" + set.join("-");
+  document.querySelectorAll("#set-grid i").forEach((c) => c.classList.toggle("sel", +c.dataset.i === i));
+  const label = set.length > 6 ? `s-1-2-…-${set.at(-1)}` : name;
+  $("set-name").textContent = label;
+  $("set-range").setAttribute("aria-valuetext", `${set.length}개 장: ${set.map((c) => book.titles[c - 1]).join(", ")}`);
+  $("set-files").innerHTML = `<li>${book.id}/${label}/</li>` + set.map((c) => { const n = String(c).padStart(2, "0"); return `<li>ch${n}.md</li><li>rel-ch${n}.md</li>`; }).join("");
+}
+segment($("book-pick"), [["wn", "백야 (5장)"], ["nu", "지하로부터의 수기 (21장)"]], "wn", (k) => { book = BOOKS[k]; drawSets(); });
+$("set-range").oninput = pickSet;
+$("set-grid").onclick = (e) => { if (e.target.dataset.i) { $("set-range").value = e.target.dataset.i; pickSet(); } };
+drawSets();
+$("counts").innerHTML = [["원본 파일", "52개"], ["백야 묶음", `${BOOKS.wn.sets.length}개`], ["지하로부터의 수기 묶음", `${BOOKS.nu.sets.length}개`], ["색인하는 파일", `${BOOKS.wn.files + BOOKS.nu.files}개`]].map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("");
+table("index-table", ["정한 것", "이유", "치르는 값", "코드"], [
+  ["범위를 폴더로 나눈다", "뒷부분 문단이 검색 후보에 아예 들어오지 않아 결말이 새지 않는다", "같은 원문을 여러 번 복사해 52개 파일이 622개로 늘어난다", "<code>server.ts buildChapterSets</code>"],
+  ["본문 앞에 문단 번호를 넣는다", "찾은 조각에서 번호를 꺼내 원문 보기와 인용 대조에 쓴다", "원문을 가져올 때 번호를 붙이는 작업이 필요하다", "<code>scripts/fetch_corpus.py</code>"],
+  ["관계 카드도 함께 색인한다", "누가 누구와 어떤 사이인지 묻는 질문에도 짧은 근거가 잡힌다", "카드는 원문이 아니므로, 화면에는 카드가 가리키는 원문 번호를 보여 준다", "<code>scripts/extract_relations.py</code>"],
+  ["뜻과 낱말을 함께 색인한다", "표현이 다른 문단은 벡터가, 이름·사물은 BM25가 찾는다", "색인을 두 벌 보관한다", "MinSync 설정"],
+  ["긴 책은 앞에서부터만 묶는다", "장이 늘 때마다 조합 수가 두 배로 뛰는 것을 막는다", "가운데 장만 골라 물을 수 없다", "<code>server.ts buildChapterSets</code>"],
+  ["색인과 검색을 한 줄로 세운다", "Agent가 한 번에 하나만 처리하고, 읽던 파일이 지워지는 일도 막는다", "동시에 들어온 질문은 차례를 기다린다", "<code>server.ts queue</code>"],
+]);
+
+/* ---------- 3. 질문 처리 ---------- */
+const LANES = [["ui", "화면", "app"], ["be", "백엔드", "app"], ["llm", "언어 모델", "llm"], ["rag", "AutoRAG", "rag"], ["onto", "온톨로지", "onto"], ["db", "저장소", "db"]];
+const mode = { rag: "deep", onto: "on", who: "one" };
+const hasRag = () => mode.rag !== "off";
+const STEP = [
+  { id: "ask", l: "ui", n: "질문 보내기", d: "책, 대화 상대, 읽은 장, 질문을 한 번에 보내고 답은 이벤트로 이어 받는다(SSE).", i: "독자가 고른 범위와 쓴 질문", o: 'POST /api/chat/stream\n{ "bookId": "notes-from-underground",\n  "chapters": [1, 2],\n  "question": "지하에 산다는 건 무슨 뜻인가요?", … }', x: "서버에 닿지 못하면 오류 말풍선을 보여 준다.", f: "frontend/src/api.ts sendChatStream" },
+  { id: "check", l: "be", n: "작품·장·인물 확인", d: "없는 작품이나 장, 고른 장까지 아직 나오지 않은 인물을 막는다. 이름이 나중에 밝혀지는 인물은 그 장의 호칭으로 부른다.", i: "요청 하나", o: "확인된 장 번호와 말할 인물 1~4명", x: "잘못된 선택이면 검색하지 않고 error 이벤트를 보낸다.", f: "service.py _prepare, _find_speakers" },
+  { id: "session", l: "db", n: "세션과 지난 대화 읽기", d: "작품·상대·장이 모두 같으면 세션을 이어 쓰고, 하나라도 다르면 새로 만든다. 최근 메시지는 인물 수 × 6개까지 읽는다.", i: "sessionId", o: "ChatSession, 최근 Message 목록", x: "없는 세션 번호면 새 세션을 만든다.", f: "service.py _resolve_session, crud.py" },
+  { id: "query", l: "llm", if: hasRag, n: "영어 검색어 만들기", d: "원문이 영어 번역본이라 한국어 질문을 12단어 이하의 영어 검색어로 바꾼다.", i: "지하에 산다는 건 무슨 뜻인가요?", o: "what does it mean to live underground?", x: "빈 결과면 한국어 질문을 그대로 쓴다. 호출이 실패하면 error 이벤트로 끝낸다.", f: "service.py QUERY_PROMPT" },
+  { id: "scope", l: "rag", if: hasRag, n: "읽은 장 폴더로 좁히기", d: "고른 장 번호로 묶음 폴더 하나를 정한다. 다른 장은 검색 대상에 들어가지 않는다.", i: "chapters: [1, 2]", o: "scope = sets/notes-from-underground/s-1-2", x: "그런 폴더가 없으면 400, 색인 중이면 503으로 답한다.", f: "autorag/server.ts search" },
+  { id: "deep", l: "rag", if: () => mode.rag === "deep", n: "Agent가 반복해서 찾기", d: "AutoRAG Agent가 질문을 나누고 찾고 원문을 확인한다. 범위 안 근거가 처음 나오면 기다리지 않고 바로 돌려준다.", i: "영어 검색어", o: "근거 문단과 Agent의 진행 기록", x: "25초 안에 범위 안 근거를 못 찾으면 빠른 검색으로 넘어간다.", f: "autorag/server.ts searchDocumentsStream" },
+  { id: "fast", l: "rag", if: () => mode.rag === "fast", n: "두 번 찾아 순위 합치기", d: "한국어 질문과 영어 검색어로 각각 벡터+BM25 검색을 해 20개씩 받고, 순위를 합쳐(RRF, k=60) 위에서 6개를 고른다.", i: "[한국어 질문, 영어 검색어]", o: "발췌 최대 6개", x: "검색 서버 오류면 저장하지 않고 error 이벤트로 끝낸다.", f: "autorag/server.ts retrieve" },
+  { id: "filter", l: "be", if: hasRag, n: "범위 밖 근거 버리기", d: "검색 서버가 이미 걸렀지만 백엔드가 장 번호를 한 번 더 확인한다. 발췌는 6개, 하나에 1,500자까지만 쓴다.", i: "검색 결과", o: "Evidence 목록 (장, 발췌, 문단 번호)", x: "남은 근거가 없으면 '주어진 대목이 없다'고 모델에 알린다.", f: "service.py _build_evidence" },
+  { id: "onto", l: "onto", if: () => hasRag() && mode.onto === "on", n: "인물이 아는 관점 고르기", d: "발췌가 원문과 글자까지 같은지 확인한 뒤, 말할 인물이 알아도 되는 관점과 알 수 없는 문단을 가린다. 지금은 『백야』 첫째 밤만 다룬다.", i: "인물, 고른 장, 찾은 문단 본문", o: "PerspectiveContext (관점, 뺄 문단, 조심할 문단)", x: "다루지 않는 장이거나 조회가 실패하면 검색 근거만으로 답한다.", f: "service.py _find_perspectives, adapters/ontology.py" },
+  { id: "trace", l: "ui", n: "근거 먼저 보여 주기", d: "답을 쓰기 전에 검색 과정과 찾은 근거를 먼저 보낸다. 독자는 답을 기다리는 동안 근거를 볼 수 있다.", i: "trace 이벤트", o: "근거 문장 패널, 검색 로그", x: "검색을 껐거나 찾은 근거가 없으면 빈 근거로 말풍선만 연다.", f: "service.py chat_stream" },
+  { id: "prompt", l: "be", loop: 1, n: "인물 프롬프트 만들기", d: "말투, 기억의 범위, 근거 대목, 관점 정리, 지난 말, 질문을 하나로 묶는다. 온톨로지가 켜져 있으면 이 인물이 알 수 없는 문단은 본문을 뺀다.", i: "Turn, 앞 인물들이 방금 한 말", o: "system, user 메시지 두 개", x: "지난 말이 길면 오래된 것부터 뺀다(1,200자, 단체 대화 600자).", f: "service.py _speaker_messages" },
+  { id: "answer", l: "llm", loop: 1, n: "인물 말투로 답 쓰기", d: "JSON 하나를 내게 하고 reply를 맨 앞에 두어, 다 끝나지 않아도 답부터 화면에 흘려보낸다.", i: "메시지 두 개, temperature 0.7", o: '{ "reply": …, "interpretation": …,\n  "evidenceIds": […], "status": … }', x: "600토큰에서 끊겨도 온 데까지 살린다. 호출이 실패하면 저장하지 않는다.", f: "service.py chat_stream, adapters/llm.py" },
+  { id: "delta", l: "ui", loop: 1, n: "글자 이어 붙이기", d: "새로 온 글자만 받아 말풍선에 붙인다. 단체 대화는 인물이 바뀔 때마다 새 말풍선을 연다.", i: "delta 이벤트 반복", o: "자라나는 말풍선", x: "중간에 끊기면 말풍선을 지우고 오류를 보여 준다.", f: "frontend/src/App.tsx ask" },
+  { id: "retry", l: "be", loop: 1, n: "빈 답이면 다시 부르기", d: "reply가 비었을 때만 형식을 강제해 한 번 더 부른다. 답이 있으면 그냥 지나간다.", i: "모델이 낸 JSON", o: "읽을 수 있는 답", x: "또 비면 '한 번만 다시 물어봐 주세요'라고 답한다.", f: "service.py _answer_or_retry" },
+  { id: "cite", l: "be", loop: 1, n: "인용 번호 대조", d: "모델이 댄 문단 번호를 이번에 찾은 근거와 맞춰 보고, 없는 번호는 버린다.", i: "evidenceIds", o: "확인된 citedIds", x: "맞는 번호가 하나도 없으면 상태를 '근거 부족'으로 낮춘다.", f: "service.py _check_citations" },
+  { id: "save", l: "db", n: "질문과 답 저장", d: "질문 하나와 인물별 답을 한 번에 commit한다. 답에는 근거와 처리 기록이 함께 남는다.", i: "질문, 인물별 답", o: "messages 행 (1 + 인물 수)", x: "앞 단계나 저장이 실패하면 되돌려, 질문만 남는 일이 없다.", f: "service.py _save" },
+  { id: "done", l: "ui", n: "완성된 답 보여 주기", d: "해석, 상태, 인용 번호까지 채운 답으로 바꾼다. 번호를 누르면 원문 문단이 열린다.", i: "done 이벤트", o: "답, AI 해석, [1] 1부 1장 8문단 …", x: "", f: "frontend/src/App.tsx ask" },
+];
+let stepId = "ask", timer = 0;
+const active = () => STEP.filter((s) => !s.if || s.if());
+function drawSteps() {
+  const list = active();
+  if (!list.some((s) => s.id === stepId)) stepId = "ask";
+  const firstLoop = list.findIndex((s) => s.loop);
+  $("lanes").innerHTML = `<div class="lane-heads" aria-hidden="true">${LANES.map(([, n, c]) => `<span style="--c:var(--${c})">${n}</span>`).join("")}</div><svg aria-hidden="true"></svg>` +
+    list.map((s, i) => {
+      const at = LANES.findIndex((l) => l[0] === s.l), [, lane, c] = LANES[at], loop = s.loop && mode.who === "many";
+      return `<div class="step${loop ? " loop" : ""}${loop && i === firstLoop ? " first" : ""}"><button type="button" data-id="${s.id}" aria-pressed="${s.id === stepId}" style="--l:${at + 1};--c:var(--${c});--b:var(--${c}-bg)"><small>${i + 1}. ${lane}</small>${s.n}</button></div>`;
+    }).join("");
+  showStep(stepId);
+  drawLinks();
+}
+function drawLinks() {
+  const box = $("lanes"), svg = box.querySelector("svg");
+  if (!svg || !box.offsetWidth || getComputedStyle(svg).display === "none") return;
+  const o = box.getBoundingClientRect();
+  const r = [...box.querySelectorAll(".step button")].map((b) => { const q = b.getBoundingClientRect(); return { l: q.left - o.left, r: q.right - o.left, t: q.top - o.top, b: q.bottom - o.top, x: (q.left + q.right) / 2 - o.left, y: (q.top + q.bottom) / 2 - o.top }; });
+  const guides = LANES.map((_, i) => `<path d="M${(o.width * (i + 0.5)) / 6} 40 V${o.height}" stroke="#e3e7ea"/>`).join("");
+  svg.innerHTML = `<defs><marker id="m-step" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#44525e"/></marker></defs>${guides}` +
+    r.slice(1).map((n, i) => { const p = r[i], d = Math.abs(p.x - n.x) < 4 ? `M${p.x} ${p.b} V${n.t}` : `M${n.x > p.x ? p.r : p.l} ${p.y} H${n.x} V${n.t}`; return `<path d="${d}" fill="none" stroke="#44525e" stroke-width="1.8" marker-end="url(#m-step)"/>`; }).join("");
+}
+const narrow = matchMedia("(max-width: 860px)");
+function showStep(id) {
+  stepId = id;
+  const list = active(), i = list.findIndex((s) => s.id === id), s = list[i];
+  document.querySelectorAll("#lanes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
+  const row = (t, v) => (v ? `<dt>${t}</dt><dd>${v}</dd>` : "");
+  // 좁은 화면에서는 이 상자가 단계 목록 안에 있으므로, 목록을 다시 그리기 전에 만들어 둔 요소를 그대로 옮긴다.
+  $info.innerHTML = `<h3 style="font-family:inherit">${i + 1}. ${s.n}</h3><p>${esc(s.d)}</p><dl>${row("들어오는 것", `<pre>${esc(s.i)}</pre>`)}${row("나가는 것", `<pre>${esc(s.o)}</pre>`)}${row("실패하면", esc(s.x))}${row("코드", `<code>${esc(s.f)}</code>`)}</dl>`;
+  placeStep();
+}
+const $info = $("step-info");
+function placeStep() {
+  if (narrow.matches) document.querySelector(`#lanes [data-id="${stepId}"]`).closest(".step").after($info);
+  else document.querySelector(".process").append($info);
+}
+function stopPlay() { clearInterval(timer); timer = 0; if ($("play")) $("play").textContent = "순서대로 따라가기"; }
+for (const [key, label, options] of [["rag", "검색", [["deep", "깊이 찾기"], ["fast", "빠른 검색"], ["off", "끔"]]], ["onto", "온톨로지", [["on", "켬"], ["off", "끔"]]], ["who", "대화 상대", [["one", "한 명"], ["many", "여러 명"]]]]) {
+  const box = document.createElement("div");
+  box.className = "seg";
+  box.innerHTML = `<span>${label}</span>`;
+  segment(box, options, mode[key], (v) => { stopPlay(); mode[key] = v; drawSteps(); });
+  $("modes").append(box);
+}
+const play = document.createElement("button");
+play.id = "play"; play.type = "button"; play.className = "plain"; play.textContent = "순서대로 따라가기";
+play.onclick = () => {
+  if (timer) return stopPlay();
+  showStep(active()[0].id);
+  play.textContent = "멈추기";
+  timer = setInterval(() => {
+    const list = active(), next = list[list.findIndex((s) => s.id === stepId) + 1];
+    if (!next || $("p-question").hidden) return stopPlay();
+    showStep(next.id);
+    document.querySelector(`#lanes [data-id="${next.id}"]`).scrollIntoView({ block: "nearest" });
+  }, 1800);
+};
+$("modes").append(play);
+$("lanes").onclick = (e) => { const b = e.target.closest("button[data-id]"); if (b) { stopPlay(); showStep(b.dataset.id); drawLinks(); } };
+narrow.addEventListener("change", () => { placeStep(); drawLinks(); });
+new ResizeObserver(() => drawLinks()).observe($("lanes"));
+drawSteps();
+
+/* ---------- 4. 배치 ---------- */
+(function drawMap() {
+  const W = 144, H = 84;
+  const N = [ // x, y, 종류, 이름, 도는 곳, 번호
+    [30, 70, "app", "원문·관계 카드", "corpus 폴더"], [200, 70, "rag", "범위 묶음·색인", "autorag 컨테이너", "A1"], [370, 70, "db", "벡터·BM25 색인", "autorag 볼륨"],
+    [540, 70, "app", "OWL·SHACL 파일", "backend 이미지"], [710, 70, "onto", "검증·추론", "backend 안", "O1"],
+    [30, 290, "app", "질문", "화면"], [200, 290, "llm", "영어 검색어", "언어 모델"], [370, 290, "rag", "근거 찾기", "autorag 컨테이너", "A2"], [540, 290, "app", "범위 다시 확인", "backend"],
+    [710, 290, "onto", "아는 관점 고르기", "backend 안", "O2"], [880, 290, "onto", "인물별 프롬프트", "backend 안", "O3"], [1050, 290, "llm", "인물의 답", "언어 모델"], [1220, 290, "app", "인용 번호 대조", "backend"],
+  ];
+  const link = (d) => `<path d="${d}" fill="none" stroke="#44525e" stroke-width="1.8" marker-end="url(#m-map)"/>`;
+  let s = `<svg viewBox="0 0 1394 420" role="img" aria-label="준비 단계와 질문 처리 단계에서 AutoRAG와 온톨로지가 놓인 자리" font-family="inherit"><defs><marker id="m-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#44525e"/></marker></defs>
+    <rect x="12" y="14" width="1370" height="160" rx="8" fill="#f3f5f6"/><rect x="12" y="234" width="1370" height="160" rx="8" fill="#f3f5f6"/>
+    <text x="30" y="46" font-size="16" font-weight="700" fill="#1f2a33">미리 준비: 서버가 켜질 때, 새 책을 넣을 때</text><text x="30" y="266" font-size="16" font-weight="700" fill="#1f2a33">질문할 때마다</text>`;
+  s += link("M174 112 H200") + link("M344 112 H370") + link("M684 112 H710") + link("M442 154 V290") + link("M782 154 V290");
+  for (let x = 174; x < 1200; x += 170) s += link(`M${x} 332 H${x + 26}`);
+  s += `<text x="454" y="210" font-size="14" fill="#4d5a65">읽은 범위의 폴더만 연다</text><text x="794" y="210" font-size="14" fill="#4d5a65">미리 뽑아 둔 목록만 거른다</text>`;
+  for (const [x, y, k, name, where, pin] of N) {
+    s += `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="7" fill="${pin ? TINT[k] : "#fff"}" stroke="${COLOR[k]}" stroke-width="${pin ? 2.5 : 1.3}"/><text x="${x + W / 2}" y="${y + 41}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2a33">${name}</text><text x="${x + W / 2}" y="${y + 64}" text-anchor="middle" font-size="13" fill="#4d5a65">${where}</text>`;
+    if (pin) s += `<rect x="${x + W - 42}" y="${y - 12}" width="34" height="24" rx="5" fill="${COLOR[k]}"/><text x="${x + W - 25}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pin}</text>`;
+  }
+  $("map").innerHTML = s + "</svg>";
+})();
+const pin = (t) => `<span class="pin" style="--c:var(--${t[0] === "A" ? "rag" : "onto"})">${t}</span>`;
+table("reason-table", ["번호", "하는 일", "여기에 둔 이유", "다른 곳에 두면", "코드"], [
+  [pin("A1"), "장 묶음 폴더를 만들고 색인한다", "검색 범위가 폴더 하나뿐이라 고를 수 있는 범위를 미리 만들어야 한다", "검색한 뒤에만 거르면 뒷부분 문단이 후보 자리를 차지해 쓸 근거가 줄어든다", "<code>autorag/server.ts buildChapterSets</code>"],
+  [pin("A2"), "읽은 범위에서 근거 문단을 찾는다", "답하는 모델은 여기서 찾은 문단만 인물의 기억으로 받는다. 읽지 않은 장은 모델 앞까지 오지 않는다", "모델의 지시문에만 맡기면 원작을 아는 모델이 결말을 말할 수 있다", "<code>autorag/server.ts search</code>"],
+  [pin("A2"), "백엔드와 떼어 별도 컨테이너로 돌리고 HTTP로만 주고받는다", "AutoRAG는 TypeScript 패키지이고 백엔드는 Python이다. 검색 엔진이 요구하는 실행 환경도 다르다", "백엔드에 합치면 색인 작업과 두 언어 환경을 한 이미지가 떠안는다", "<code>autorag/Dockerfile</code>"],
+  [pin("O1"), "OWL 파일을 읽어 SHACL로 검증하고 OWL-RL로 추론한다", "켜질 때 한 번만 하면 첫 질문이 느려지지 않는다. 파일이 잘못됐으면 여기서 알고 끈다", "질문마다 하면 같은 추론을 되풀이한다", "<code>adapters/ontology.py load_perspectives</code>"],
+  [pin("O2"), "찾은 문단으로 확인되는 관점만 고른다", "관점의 근거 문단이 이번 발췌에 원문 그대로 있어야 쓰므로 검색 결과가 먼저 있어야 한다", "검색 앞에 두면 확인할 문단이 없다", "<code>adapters/ontology.py context</code>"],
+  [pin("O3"), "인물이 모르는 문단을 그 인물의 프롬프트에서만 뺀다", "검색은 한 번이지만 아는 일은 인물마다 다르다. 화면의 근거 목록은 그대로 둔다", "답이 나온 뒤에 고치면 글자가 이미 화면에 나간 다음이다", "<code>service.py _speaker_messages</code>"],
+]);
+table("role-table", ["", "AutoRAG", "온톨로지"], [
+  ["답하는 물음", "질문의 답이 어느 문단에 있나", "그 일을 이 인물이 알고 있나"],
+  ["막는 문제", "읽지 않은 장의 내용이 새는 것", "다른 인물의 일을 자기 일처럼 말하는 것"],
+  ["다루는 자료", "장별 원문과 관계 카드", "원문을 읽고 적은 관점 38개(문학 전문가 검수 전)"],
+  ["다루는 범위", "책 두 권, 26장 전부", "『백야』 첫째 밤"],
+  ["도는 자리", "별도 컨테이너", "백엔드 안"],
+  ["기본값", "켜짐", "꺼짐 (<code>ONTOLOGY_ENABLED</code>)"],
+  ["실패하면", "답하지 않고 오류를 알린다", "AutoRAG 근거만으로 답한다"],
+  ["못 하는 일", "같은 장 안에서 누가 아는 일인지 가리지 못한다", "검색이 놓친 문단을 채우지 못한다"],
+]);
+// backend/ontology/white_nights_ch01/annotations.py 를 adapters/ontology.py 와 같은 규칙으로 계산한 값
+const WHO = {
+  nastenka: { gone: [1, 2, 3, 4, 5, 7, 57], warn: [9, 10, 15] },
+  dreamer: { gone: [], warn: [] },
+};
+const NONE = [6, 8, 13, 16, 17, 18, 19, 21, 32, 33, 48, 55, 56];
+const HIT = [1, 7, 8, 9, 29, 30, 50, 51, 52, 53, 54, 55, 56, 57];
+function drawParas(who) {
+  const w = WHO[who];
+  const kind = (i) => (w.gone.includes(i) ? "gone" : w.warn.includes(i) ? "warn" : NONE.includes(i) ? "" : "view");
+  const word = { gone: "본문을 뺌", warn: "상대의 속마음 주의", view: "아는 관점의 근거", "": "관점 기록 없음" };
+  $("paras").innerHTML = Array.from({ length: 57 }, (_, k) => k + 1).map((i) => `<span class="${kind(i)}${HIT.includes(i) ? " hit" : ""}" title="${i}문단: ${word[kind(i)]}">${i}</span>`).join("");
+  $("para-sum").textContent = who === "nastenka"
+    ? "아가씨: 7개 문단은 본문을 빼고, 3개 문단은 본문을 주되 몽상가의 속마음을 자기 기억처럼 말하지 않게 한다."
+    : "몽상가: 이야기를 들려주는 인물이라 빠지는 문단이 없다.";
+}
+segment($("who-pick"), [["nastenka", "아가씨"], ["dreamer", "몽상가"]], "nastenka", drawParas);
+drawParas("nastenka");
+table("effect-table", ["잰 것", "비교한 것", "없을 때", "있을 때"], [
+  ["사실 질문 정답(사람 판정)", "AutoRAG", "1/17", "8/17"],
+  ["스포일러 노출(사람 판정)", "AutoRAG", "0/10", "0/10"],
+  ["인물 입장에 맞는 답", "온톨로지", "9/33", "24/33"],
+  ["아가씨가 상대의 일을 자기 것으로 말함", "온톨로지", "9/24", "2/24"],
+  ["핵심 문단을 인용함", "온톨로지", "13/24", "21/24"],
+  ["답 시간 중앙값(검색 제외)", "온톨로지", "6.4초", "6.3초"],
+]);
+
+openTab(location.hash.slice(1));
+</script>
+</body>
+</html>
