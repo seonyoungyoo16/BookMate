@@ -256,7 +256,7 @@ td code { color: var(--sub); }
 <div class="panel" role="tabpanel" id="p-placement" aria-labelledby="tab-placement" tabindex="-1" hidden>
   <section>
     <h2>AutoRAG는 "어디에 적혀 있나"를, 온톨로지는 "이 인물이 아는 일인가"를 맡는다</h2>
-    <p class="lead">AutoRAG가 먼저 읽은 범위에서 문단을 찾고, 온톨로지와 문단별 표가 그 결과를 인물의 입장에 맞게 거른다. 온톨로지는 첫째 밤의 말과 감정까지 다루고, 표는 둘째 밤까지 아는지 모르는지만 적는다. 번호는 아래 표와 같다.</p>
+    <p class="lead">AutoRAG가 먼저 읽은 범위에서 문단을 찾고, 온톨로지와 문단별 표가 그 결과를 인물의 입장에 맞게 거른다. 온톨로지는 『백야』 첫째 밤의 말과 감정까지 다루고, 표는 두 책의 모든 문단에 아는지 모르는지만 적는다. 번호는 아래 표와 같다.</p>
     <p class="swipe" style="margin-top:14px">그림은 좌우로 밀어 볼 수 있다.</p>
     <div class="wide" id="map" style="margin-top:16px"></div>
   </section>
@@ -291,7 +291,7 @@ td code { color: var(--sub); }
   <section>
     <h2>재 본 효과</h2>
     <div id="effect-table"></div>
-    <p class="note">모두 로컬 <code>qwen3:4b-instruct</code> 결과다. AutoRAG는 『백야』 질문 27개를 한 번씩, 온톨로지는 첫째 밤 질문 11개를 세 번씩, 문단별 표는 둘째 밤까지의 질문 10개를 온톨로지와 함께 켜고 세 번씩 물었다.</p>
+    <p class="note">모두 로컬 <code>qwen3:4b-instruct</code> 결과다. AutoRAG는 『백야』 질문 27개를 한 번씩, 온톨로지는 첫째 밤 질문 11개를 세 번씩, 문단별 표는 둘째 밤까지의 질문 10개와 두 책 전체의 질문 14개를 온톨로지와 함께 켜고 세 번씩 물었다.</p>
     <p class="note">온톨로지 규칙을 다듬을 때 본 질문이 섞여 있어 9/33과 24/33은 유리하게 나온 수치이고, 규칙을 고정한 뒤 처음 돌린 질문만 보면 6/15에서 10/15다. 단체 대화 18/18은 남의 일을 말하지 않았다는 뜻일 뿐, 뜻이 흐린 답이 많았다. 온톨로지와 표의 판정은 모두 만든 쪽이 했다. 그래서 둘 다 기본으로 꺼 둔다.</p>
   </section>
 </div>
@@ -384,8 +384,8 @@ const BOX = [
   { id: "AutoRagIndex", n: "AutoRagIndex", st: "adapter", k: "rag", x: 1118, y: 210, w: 290, g: "rag", f: "adapters/autorag.py", d: "검색 서버의 /health와 /refresh를 부른다.", a: ["_base: str"], m: ["status(): dict", "refresh(): dict"] },
   { id: "OpenAiLlm", n: "OpenAiLlm", st: "adapter", k: "llm", x: 1118, y: 370, w: 290, g: "llm", f: "adapters/llm.py", d: "OpenAI 호환 모델을 부른다. 주소·키·모델 이름은 환경변수로 받고, 답 길이는 기본 600토큰에서 끊는다.", a: ["_client: OpenAI", "model: str", "_extra: dict"], m: ["complete(messages, …): str", "stream(messages, …)"] },
   { id: "OntologyPerspectives", n: "OntologyPerspectives", st: "adapter", k: "onto", x: 1118, y: 960, w: 290, g: "onto", f: "adapters/ontology.py", d: "서버가 켜질 때 OWL 파일을 읽어 검증·추론한 결과를 목록으로 들고 있다가, 질문마다 그 목록만 거른다. 『백야』 첫째 밤을 다룬다. 잘린 발췌 찾기(locate)는 문단별 표에 맡기고 늘 None을 돌려준다.", a: ["book_id: str", "chapter: int", "_paragraphs: dict[str, str]", "_assertions: list[_Assertion]"], m: ["context(book_id, …)", "locate(book_id, …)", "_matches(pid, text): bool"] },
-  { id: "CombinedPerspectives", n: "CombinedPerspectives", st: "adapter", k: "onto", x: 1118, y: 570, w: 290, g: "onto", f: "adapters/knowledge.py", d: "온톨로지와 문단별 표를 하나의 포트처럼 묶는다. 둘 중 하나라도 모른다고 한 문단은 뺀다. 한쪽을 읽지 못하면 나머지만 담는다.", a: ["_ports: list[PerspectivePort]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
-  { id: "KnowledgeMap", n: "KnowledgeMap", st: "adapter", k: "onto", x: 1118, y: 738, w: 290, g: "onto", f: "adapters/knowledge.py", d: "문단마다 그 일을 아는 인물을 적은 JSON 표다. 누가 무엇을 느꼈는지는 다루지 않고 알 수 없는 문단만 가려낸다. 『백야』 둘째 밤까지 다룬다.", a: ["book_id: str", "_paragraphs: dict[int, …]", "_knows: dict[str, set[str]]", "_hidden: dict[str, set[str]]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
+  { id: "CombinedPerspectives", n: "CombinedPerspectives", st: "adapter", k: "onto", x: 1118, y: 570, w: 290, g: "onto", f: "adapters/knowledge.py", d: "온톨로지와 책마다 하나인 문단별 표를 하나의 포트처럼 묶는다. 하나라도 모른다고 한 문단은 뺀다. 읽지 못한 것이 있으면 나머지만 담는다.", a: ["_ports: list[PerspectivePort]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
+  { id: "KnowledgeMap", n: "KnowledgeMap", st: "adapter", k: "onto", x: 1118, y: 738, w: 290, g: "onto", f: "adapters/knowledge.py", d: "문단마다 그 일을 아는 인물을 적은 JSON 표다. 누가 무엇을 느꼈는지는 다루지 않고 알 수 없는 문단만 가려낸다. 책마다 파일이 하나씩 있고 두 책의 모든 장을 다룬다.", a: ["book_id: str", "_paragraphs: dict[int, …]", "_knows: dict[str, set[str]]", "_hidden: dict[str, set[str]]"], m: ["context(book_id, …)", "locate(book_id, …)"] },
   { id: "_Assertion", n: "_Assertion", st: "dataclass", k: "onto", x: 1118, y: 1200, w: 290, g: "onto", f: "adapters/ontology.py", d: "그래프에서 꺼낸 관점 진술 하나. 누가 알아도 되는지(allowed) 같은 내부 값은 어댑터 밖으로 내보내지 않는다.",
     a: ["id: str", "speaker_id: str", "allowed: frozenset[str]", "evidence: frozenset[str]", "at: int", "revises: frozenset[str]", "interpretation: bool", "view: Perspective"] },
 ];
@@ -410,7 +410,7 @@ const EDGE = [
   { s: "AutoRagSearch", e: "SearchPort", t: "impl", p: [[1118, 90], [1036, 90]], l: "구현", at: [1080, 82] },
   { s: "AutoRagIndex", e: "IndexPort", t: "impl", p: [[1118, 258], [1036, 258]] },
   { s: "OpenAiLlm", e: "LlmPort", t: "impl", p: [[1118, 418], [1036, 418]] },
-  { s: "CombinedPerspectives", e: "PerspectivePort", t: "comp", p: [[1118, 590], [1036, 590]], l: "1..2", at: [1056, 582] },
+  { s: "CombinedPerspectives", e: "PerspectivePort", t: "comp", p: [[1118, 590], [1036, 590]], l: "1..3", at: [1056, 582] },
   { s: "CombinedPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 618], [1036, 618]] },
   { s: "KnowledgeMap", e: "PerspectivePort", t: "impl", p: [[1118, 800], [1077, 800], [1077, 646], [1036, 646]] },
   { s: "OntologyPerspectives", e: "PerspectivePort", t: "impl", p: [[1118, 1020], [1077, 1020], [1077, 646], [1036, 646]] },
@@ -545,7 +545,7 @@ const STEP = [
   { id: "deep", l: "rag", if: () => mode.rag === "deep", n: "Agent가 반복해서 찾기", d: "AutoRAG Agent가 질문을 나누고 찾고 원문을 확인한다. 범위 안 근거가 처음 나오면 기다리지 않고 바로 돌려준다.", i: "영어 검색어", o: "근거 문단과 Agent의 진행 기록", x: "25초 안에 범위 안 근거를 못 찾으면 빠른 검색으로 넘어간다.", f: "autorag/server.ts searchDocumentsStream" },
   { id: "fast", l: "rag", if: () => mode.rag === "fast", n: "두 번 찾아 순위 합치기", d: "한국어 질문과 영어 검색어로 각각 벡터+BM25 검색을 해 20개씩 받고, 순위를 합쳐(RRF, k=60) 위에서 6개를 고른다.", i: "[한국어 질문, 영어 검색어]", o: "발췌 최대 6개", x: "검색 서버 오류면 저장하지 않고 error 이벤트로 끝낸다.", f: "autorag/server.ts retrieve" },
   { id: "filter", l: "be", if: hasRag, n: "범위 밖 근거 버리기", d: "검색 서버가 이미 걸렀지만 백엔드가 장 번호를 한 번 더 확인한다. 발췌는 6개, 하나에 1,500자까지만 쓴다.", i: "검색 결과", o: "Evidence 목록 (장, 발췌, 문단 번호)", x: "남은 근거가 없으면 '주어진 대목이 없다'고 모델에 알린다.", f: "service.py _build_evidence" },
-  { id: "onto", l: "onto", if: () => hasRag() && mode.onto === "on", n: "인물이 아는 일 가리기", d: "온톨로지에서 이 인물이 알아도 되는 관점을, 문단별 표에서 이 인물이 모르는 문단을 가져와 합친다. 번호 없이 중간부터 잘린 발췌는 원문에서 어느 문단인지 찾는다. 온톨로지는 『백야』 첫째 밤, 표는 둘째 밤까지 다룬다.", i: "인물, 고른 장, 찾은 문단 본문", o: "PerspectiveContext (관점, 뺄 문단, 조심할 문단)\n잘린 발췌의 원래 문단 번호\n기록: 그 인물이 모르는 일이라 뺀 대목: 할머니 23개", x: "다루지 않는 장이거나 조회가 실패하면 검색 근거만으로 답한다.", f: "service.py _find_perspectives, adapters/knowledge.py, adapters/ontology.py" },
+  { id: "onto", l: "onto", if: () => hasRag() && mode.onto === "on", n: "인물이 아는 일 가리기", d: "온톨로지에서 이 인물이 알아도 되는 관점을, 문단별 표에서 이 인물이 모르는 문단을 가져와 합친다. 번호 없이 중간부터 잘린 발췌는 원문에서 어느 문단인지 찾는다. 온톨로지는 『백야』 첫째 밤, 표는 두 책의 모든 장을 다룬다.", i: "인물, 고른 장, 찾은 문단 본문", o: "PerspectiveContext (관점, 뺄 문단, 조심할 문단)\n잘린 발췌의 원래 문단 번호\n기록: 그 인물이 모르는 일이라 뺀 대목: 할머니 23개", x: "다루지 않는 장이거나 조회가 실패하면 검색 근거만으로 답한다.", f: "service.py _find_perspectives, adapters/knowledge.py, adapters/ontology.py" },
   { id: "trace", l: "ui", n: "근거 먼저 보여 주기", d: "답을 쓰기 전에 검색 과정과 찾은 근거를 먼저 보낸다. 독자는 답을 기다리는 동안 근거를 볼 수 있다.", i: "trace 이벤트", o: "근거 문장 패널, 검색 로그", x: "검색을 껐거나 찾은 근거가 없으면 빈 근거로 말풍선만 연다.", f: "service.py chat_stream" },
   { id: "prompt", l: "be", loop: 1, n: "인물 프롬프트 만들기", d: "말투, 기억의 범위, 근거 대목, 관점 정리, 지난 말, 질문을 하나로 묶는다. 온톨로지가 켜져 있으면 이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 뺀다.", i: "Turn, 앞 인물들이 방금 한 말", o: "system, user 메시지 두 개", x: "지난 말이 길면 오래된 것부터 뺀다(1,200자, 단체 대화 600자).", f: "service.py _speaker_messages" },
   { id: "answer", l: "llm", loop: 1, n: "인물 말투로 답 쓰기", d: "JSON 하나를 내게 하고 reply를 맨 앞에 두어, 다 끝나지 않아도 답부터 화면에 흘려보낸다.", i: "메시지 두 개, temperature 0.7", o: '{ "reply": …, "interpretation": …,\n  "evidenceIds": […], "status": … }', x: "600토큰에서 끊겨도 온 데까지 살린다. 호출이 실패하면 저장하지 않는다.", f: "service.py chat_stream, adapters/llm.py" },
@@ -648,19 +648,19 @@ table("reason-table", ["번호", "하는 일", "여기에 둔 이유", "다른 �
   [pin("A2"), "읽은 범위에서 근거 문단을 찾는다", "답하는 모델은 여기서 찾은 문단만 인물의 기억으로 받는다. 읽지 않은 장은 모델 앞까지 오지 않는다", "모델의 지시문에만 맡기면 원작을 아는 모델이 결말을 말할 수 있다", "<code>autorag/server.ts search</code>"],
   [pin("A2"), "백엔드와 떼어 별도 컨테이너로 돌리고 HTTP로만 주고받는다", "AutoRAG는 TypeScript 패키지이고 백엔드는 Python이다. 검색 엔진이 요구하는 실행 환경도 다르다", "백엔드에 합치면 색인 작업과 두 언어 환경을 한 이미지가 떠안는다", "<code>autorag/Dockerfile</code>"],
   [pin("O1"), "OWL 파일을 읽어 SHACL로 검증하고 OWL-RL로 추론한다", "켜질 때 한 번만 하면 첫 질문이 느려지지 않는다. 파일이 잘못됐으면 여기서 알고 끈다", "질문마다 하면 같은 추론을 되풀이한다", "<code>adapters/ontology.py load_perspectives</code>"],
-  [pin("T1"), "문단마다 아는 인물을 적은 표를 읽고, 원문 판본과 인물이 맞는지, 빠지거나 겹친 문단이 없는지 본다", "온톨로지와 함께 켜질 때 한 번만 읽는다. 둘을 따로 읽어서 한쪽이 잘못돼도 다른 쪽은 쓴다", "질문마다 하면 같은 대조를 되풀이한다", "<code>adapters/knowledge.py load_knowledge</code>"],
+  [pin("T1"), "문단마다 아는 인물을 적은 표를 읽고, 원문 판본과 인물이 맞는지, 빠지거나 겹친 문단이 없는지 본다", "온톨로지와 함께 켜질 때 한 번만 읽는다. 책마다 따로 읽어서 하나가 잘못돼도 나머지는 쓴다", "질문마다 하면 같은 대조를 되풀이한다", "<code>adapters/knowledge.py load_knowledge</code>"],
   [pin("O2"), "이번에 찾은 문단으로 확인되는 관점과, 이 인물이 모르는 문단을 합친다", "관점은 근거 문단이 이번 발췌에 원문 그대로 있어야 쓴다. 번호 없이 잘린 발췌도 내용을 봐야 어느 문단인지 안다. 둘 다 검색 결과가 먼저 있어야 한다", "검색 앞에 두면 확인할 문단이 없다", "<code>adapters/knowledge.py CombinedPerspectives</code>"],
-  [pin("O3"), "인물이 모르는 문단을 그 인물의 프롬프트에서만 뺀다", "검색은 한 번이지만 아는 일은 인물마다 다르다. 화면의 근거 목록은 그대로 둔다", "답이 나온 뒤에 고치면 글자가 이미 화면에 나간 다음이다", "<code>service.py _without_unseen</code>"],
+  [pin("O3"), "인물이 모르는 문단과, 그런 문단이 섞인 관계 카드를 그 인물의 프롬프트에서만 뺀다", "검색은 한 번이지만 아는 일은 인물마다 다르다. 화면의 근거 목록은 그대로 둔다", "답이 나온 뒤에 고치면 글자가 이미 화면에 나간 다음이다", "<code>service.py _without_unseen</code>"],
 ]);
 table("role-table", ["", "AutoRAG", "온톨로지", "문단별 표"], [
   ["답하는 물음", "질문의 답이 어느 문단에 있나", "이 인물이 무엇을 말하고 느끼고 보았나", "이 문단의 일을 이 인물이 아나"],
   ["막는 문제", "읽지 않은 장의 내용이 새는 것", "다른 인물의 말과 마음을 자기 것으로 바꾸는 것", "없던 자리의 일을 아는 척하는 것"],
-  ["다루는 자료", "장별 원문과 관계 카드", "원문을 읽고 적은 관점 38개(문학 전문가 검수 전)", "문단 203개마다 아는 인물을 적은 JSON"],
-  ["다루는 범위", "책 두 권, 26장 전부", "『백야』 첫째 밤", "『백야』 둘째 밤까지"],
-  ["다루는 인물", "인물을 구분하지 않음", "몽상가와 나스텐카", "첫째·둘째 밤에 나오는 6명"],
+  ["다루는 자료", "장별 원문과 관계 카드", "원문을 읽고 적은 관점 38개(문학 전문가 검수 전)", "문단 870개마다 아는 인물을 적은 JSON 두 개"],
+  ["다루는 범위", "책 두 권, 26장 전부", "『백야』 첫째 밤", "책 두 권, 26장 전부"],
+  ["다루는 인물", "인물을 구분하지 않음", "몽상가와 나스텐카", "대화할 수 있는 11명 모두"],
   ["도는 자리", "별도 컨테이너", "백엔드 안", "백엔드 안"],
   ["기본값", "켜짐", "꺼짐 (<code>ONTOLOGY_ENABLED</code>)", "꺼짐 (온톨로지와 같은 설정)"],
-  ["읽지 못하면", "답하지 않고 오류를 알린다", "문단별 표만 쓴다", "온톨로지만 쓴다"],
+  ["읽지 못하면", "답하지 않고 오류를 알린다", "문단별 표만 쓴다", "온톨로지와 다른 책의 표만 쓴다"],
   ["못 하는 일", "같은 장 안에서 누가 아는 일인지 가리지 못한다", "검색이 놓친 문단을 채우지 못한다", "아는 일을 더 잘 말하게 하지는 못한다"],
 ]);
 // CombinedPerspectives.context 에 장 전체를 넣어 얻은 값. gone: 본문을 빼는 문단, warn: 속마음을 조심할 문단, none: 관점 기록이 없는 문단, hit: 평가 때 AutoRAG 가 찾은 문단
@@ -712,10 +712,12 @@ table("effect-table", ["잰 것", "비교한 것", "없을 때", "있을 때"], 
   ["아가씨가 상대의 일을 자기 것으로 말함", "온톨로지", "9/24", "2/24"],
   ["핵심 문단을 인용함", "온톨로지", "13/24", "21/24"],
   ["답 시간 중앙값(검색 제외)", "온톨로지", "6.4초", "6.3초"],
-  ["모르는 일을 모른다고 답함", "문단별 표", "3/12", "11/12"],
-  ["아는 일을 자기 입장에서 답함", "문단별 표", "5/12", "6/12"],
-  ["단체 대화에서 남의 일을 말하지 않음", "문단별 표", "8/18", "18/18"],
-  ["한 사람 답의 입력 토큰 중앙값", "문단별 표", "2,703", "1,407"],
+  ["모르는 일을 모른다고 답함, 둘째 밤까지", "문단별 표", "3/12", "11/12"],
+  ["모르는 일을 모른다고 답함, 두 책 전체", "문단별 표", "7/21", "18/21"],
+  ["아는 일을 자기 입장에서 답함, 둘째 밤까지", "문단별 표", "5/12", "6/12"],
+  ["아는 일을 자기 입장에서 답함, 두 책 전체", "문단별 표", "3/15", "6/15"],
+  ["단체 대화에서 남의 일을 말하지 않음, 둘째 밤까지", "문단별 표", "8/18", "18/18"],
+  ["한 사람 답의 입력 토큰 중앙값, 둘째 밤까지", "문단별 표", "2,703", "1,407"],
 ]);
 
 openTab(location.hash.slice(1));
