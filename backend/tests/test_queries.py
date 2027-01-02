@@ -112,3 +112,34 @@ def test_resolved_question_reaches_search_with_its_weight(ctx):  # noqa: F811
     assert sent == {"queries": ["party words", "What did I say to Zverkov?"], "chapters": list(range(1, 16)), "weights": [1.0, 2.0]}
     shown = [step["detail"] for step in data["trace"] if step["step"] == "query"]
     assert shown == ["영어 검색어: What did I say to Zverkov?", "영어 검색어: party words"]
+
+
+def _prompt_for(client, character, chapters, excerpt):
+    """그 인물에게 준 마지막 프롬프트의 본문."""
+    llm = ScriptedLlm()
+
+    class Search:
+        def search(self, queries, book_id, chapters, deep, weights=None):
+            return {"results": [{"chapter": chapters[-1], "excerpt": excerpt, "score": 1, "foundBy": []}] if excerpt else [], "trace": []}
+
+    app.dependency_overrides[chat_router.get_books] = lambda: list(BOOKS.values())
+    app.dependency_overrides[chat_router.get_search] = lambda: Search()
+    app.dependency_overrides[chat_router.get_llm] = lambda: llm
+    ask(client, chapters, bookId="notes-from-underground", characterId=character)
+    return llm.calls[-1][-1]["content"]
+
+
+def test_other_characters_are_told_who_i_is(ctx):  # noqa: F811
+    client, _, _ = ctx
+    toast = '[NU-15-057] "Mr. Lieutenant Zverkov," I began'
+    told = _prompt_for(client, "zverkov", list(range(1, 16)), toast)
+    assert "I, me, my 는 당신이 아니라 '지하생활자'입니다" in told and "당신('즈베르코프')" in told
+    assert "대목에 나오지 않는 일을 물으면 지어내지 말고" in told
+    assert "[대목 읽는 법]" not in _prompt_for(client, "underground-man", list(range(1, 16)), toast)  # 서술자 자신
+    assert "[대목 읽는 법]" not in _prompt_for(client, "zverkov", list(range(1, 16)), "")  # 읽을 대목이 없음
+
+
+def test_note_uses_the_name_known_so_far(ctx):  # noqa: F811
+    client, _, _ = ctx
+    told = _prompt_for(client, "liza", list(range(1, 17)), "[NU-16-025] I strode about the room")
+    assert "당신('젊은 여자')" in told and "리자" not in told
