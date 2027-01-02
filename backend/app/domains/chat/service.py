@@ -501,7 +501,10 @@ def _past_talk(history: list[Message], group: bool) -> str:
 def _without_unseen(
     evidence: list[Evidence], unseen: frozenset[str], fragments: dict[int, str]
 ) -> tuple[list[Evidence], int]:
-    """이 인물이 알 수 없는 문단과, 그런 문단만 근거로 든 관계 카드를 발췌에서 뺀 사본과 뺀 개수. 화면에 보이는 근거는 그대로다."""
+    """이 인물이 알 수 없는 문단과, 그런 문단이 근거에 섞인 관계 카드를 발췌에서 뺀 사본과 뺀 개수. 화면에 보이는 근거는 그대로다.
+
+    관계 카드는 여러 문단을 한 문장으로 요약해 나눌 수 없으므로, 하나라도 모르면 뺀다. 아는 문단의 원문은 따로 남는다.
+    """
     cleaned, dropped = [], 0
     for index, item in enumerate(evidence):
         title, head = _split_head(item.excerpt)
@@ -511,7 +514,7 @@ def _without_unseen(
             pieces.append((set(EVIDENCE_REF.findall(body)) if "-REL-" in pid else {pid}, f"[{pid}]{body}"))
         text, hiding = title, False
         for refs, body in pieces:
-            hidden = bool(refs) and refs <= unseen
+            hidden = bool(refs & unseen)
             dropped += hidden
             if not hidden:
                 text += body

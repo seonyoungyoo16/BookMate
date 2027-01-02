@@ -1,7 +1,7 @@
 """대화 HTTP 엔드포인트(/api 아래). main 이 include 한다."""
 import json
 import logging
-from functools import lru_cache
+from functools import lru_cache, partial
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import get_db
 from app.domains.chat import service
 from app.domains.chat.adapters.autorag import AutoRagIndex, AutoRagSearch
-from app.domains.chat.adapters.knowledge import CombinedPerspectives, load_knowledge
+from app.domains.chat.adapters.knowledge import KNOWLEDGE_FILES, CombinedPerspectives, load_knowledge
 from app.domains.chat.adapters.llm import OpenAiLlm
 from app.domains.chat.adapters.ontology import OntologyError, load_perspectives
 from app.domains.chat.ports import IndexPort, LlmPort, PerspectivePort, SearchPort
@@ -52,9 +52,9 @@ def get_llm() -> LlmPort:
 
 @lru_cache(maxsize=1)
 def _load_perspectives(corpus_dir: str) -> PerspectivePort | None:
-    """온톨로지와 문단별 표를 한 번만 읽는다. 못 읽은 것은 이유만 남기고 빼며, 둘 다 못 읽으면 None(기존 검색)."""
+    """온톨로지와 작품별 표를 한 번만 읽는다. 못 읽은 것은 이유만 남기고 빼며, 모두 못 읽으면 None(기존 검색)."""
     ports: list[PerspectivePort] = []
-    for load in (load_perspectives, load_knowledge):
+    for load in (load_perspectives, *(partial(load_knowledge, file=file) for file in KNOWLEDGE_FILES)):
         try:
             ports.append(load(corpus_dir))
         except OntologyError as exc:
