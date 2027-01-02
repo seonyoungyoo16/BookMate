@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://bookmate:bookmate@db:5432/bookmate"
     autorag_url: str = "http://autorag:8787"
     corpus_dir: str = "/corpus"
-    # 인물 관점 온톨로지(백야 첫째 밤)와 문단별 아는 인물 표(백야 둘째 밤까지)를 답변에 함께 쓴다. 실험 기능이라 기본은 끔.
+    # 인물 관점 온톨로지(백야 첫째 밤)와 문단별 아는 인물 표(두 책 전체)를 답변에 함께 쓴다. 실험 기능이라 기본은 끔.
     ontology_enabled: bool = False
 
 

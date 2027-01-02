@@ -26,7 +26,7 @@
 | 관계도에 나오는 인물과 관계 | `frontend/src/data/` |
 | 인물의 말투 | `corpus/책이름/book.json`의 `persona` |
 | AI에게 시키는 말 | `backend/app/domains/chat/service.py`의 `SYSTEM_PROMPT` |
-| 문단마다 아는 인물 | `backend/app/domains/chat/ontology/white-nights-knowledge.json` |
+| 문단마다 아는 인물 | `backend/app/domains/chat/ontology/책이름-knowledge.json` |
 | 책에서 찾는 방법 | `autorag/server.ts` |
 | 어떤 AI를 쓸지 | `.env` (내 컴퓨터에만 있는 파일) |
 

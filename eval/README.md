@@ -117,3 +117,19 @@ python eval/ontology_ab.py --repeat 3 --out eval/results/이름.jsonl
 ```bash
 python eval/ontology_ab.py --cases eval/knowledge_cases.json --repeat 3 --out eval/results/이름.jsonl
 ```
+
+### 2027-01-02 · 아는 인물 표를 두 책 전체로 넓힌 비교 · 14문항 3회
+
+표를 『백야』 셋째 밤~아침과 『지하로부터의 수기』 21장까지 넓혀 870문단 전체를 다룬다. 전체 표와 한계는 [`results/20270102-knowledge-all-ab.md`](results/20270102-knowledge-all-ab.md)에 있다.
+
+| 지표 | 검색만 | 검색 + 표 |
+|---|---|---|
+| 통과, 전체 | 25/57 | 41/57 |
+| 통과, 그 인물이 모르는 일 | 7/21 | 18/21 |
+| 통과, 그 인물이 아는 일 | 3/15 | 6/15 |
+
+- 모르는 일을 아는 척하는 답은 두 책 모두 줄었다. 아는 일을 놓치는 답은 검색이 문단을 못 찾은 경우가 많아 표로 풀리지 않는다.
+
+```bash
+python eval/ontology_ab.py --cases eval/knowledge_all_cases.json --repeat 3 --out eval/results/이름.jsonl
+```

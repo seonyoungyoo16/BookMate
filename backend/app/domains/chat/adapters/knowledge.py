@@ -8,7 +8,8 @@ from pathlib import Path
 from app.domains.chat.adapters.ontology import ONTOLOGY_DIR, PARAGRAPH, OntologyError, read_source, squash
 from app.domains.chat.ports import PerspectiveContext, PerspectivePort
 
-KNOWLEDGE_FILE = ONTOLOGY_DIR / "white-nights-knowledge.json"
+# 작품마다 표 하나. 새 작품은 파일을 만들고 여기에 적는다.
+KNOWLEDGE_FILES = tuple(ONTOLOGY_DIR / f"{book}-knowledge.json" for book in ("white-nights", "notes-from-underground"))
 FRAGMENT_KEY_CHARS = 80  # 잘린 조각이 어느 문단인지 찾을 때 비교하는 길이
 
 
@@ -45,7 +46,7 @@ class KnowledgeMap:
 
 
 class CombinedPerspectives:
-    """온톨로지의 관점과 문단별 표를 합친다. 둘 중 하나라도 모른다고 한 문단은 가린다."""
+    """온톨로지의 관점과 작품별 표를 합친다. 하나라도 모른다고 한 문단은 가린다."""
 
     def __init__(self, ports: list[PerspectivePort]):
         self._ports = ports
@@ -69,8 +70,8 @@ class CombinedPerspectives:
         return next((pid for port in self._ports if (pid := port.locate(book_id, chapter, text))), None)
 
 
-def load_knowledge(corpus_dir: str, file: Path = KNOWLEDGE_FILE) -> KnowledgeMap:
-    """표를 읽고 원문·인물과 맞는지 확인한다. 빠지거나 겹친 문단이 하나라도 있으면 OntologyError."""
+def load_knowledge(corpus_dir: str, file: Path) -> KnowledgeMap:
+    """한 작품의 표를 읽고 원문·인물과 맞는지 확인한다. 빠지거나 겹친 문단이 하나라도 있으면 OntologyError."""
     try:
         data = json.loads(file.read_text(encoding="utf-8"))
         book_id = data["bookId"]

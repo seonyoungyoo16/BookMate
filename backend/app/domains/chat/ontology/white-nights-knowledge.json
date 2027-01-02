@@ -1,5 +1,5 @@
 {
-  "about": "문단에 적힌 일을 아는 인물. knows 는 그 자리에 있었거나 이 장에서 들은 인물, feelingsHiddenFrom 은 자리에는 있었지만 적힌 속마음은 듣지 못한 인물이다.",
+  "about": "문단에 적힌 일을 아는 인물. knows 는 그 자리에 있었거나 그 문단에서 들은 인물, feelingsHiddenFrom 은 자리에는 있었지만 적힌 속마음은 듣지 못한 인물이다. 나중 장에서 전해 들은 일은 들은 문단에만 적어, 앞 장만 고른 독자에게 새지 않게 한다.",
   "bookId": "white-nights",
   "chapters": [
     {
@@ -57,6 +57,73 @@
         {"paragraphs": "142-144", "knows": ["dreamer", "nastenka"], "note": "편지를 건네고 헤어지는 인사"},
         {"paragraphs": "145", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "헤어진 뒤 몽상가가 바라본 모습"},
         {"paragraphs": "146", "knows": ["dreamer"], "note": "혼자 남은 몽상가"}
+      ]
+    },
+    {
+      "chapter": 3,
+      "sourceBlob": "51fe87eedefb3e76913abb4ffeb5d30e2d0f855f",
+      "rows": [
+        {"paragraphs": "001-002", "knows": ["dreamer"], "note": "다음 날 혼자 쓴 생각"},
+        {"paragraphs": "003", "knows": ["dreamer", "nastenka"], "note": "비가 오면 오지 않겠다고 한 말"},
+        {"paragraphs": "004-007", "knows": ["dreamer"], "note": "오지 않은 나스텐카를 두고 혼자 한 생각"},
+        {"paragraphs": "008", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "셋째 밤에 만난 일. 몽상가의 예감은 말하지 않았다"},
+        {"paragraphs": "009", "knows": ["dreamer", "nastenka"], "note": "벤치에서 나눈 대화"},
+        {"paragraphs": "010", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "두근거린 마음은 말하지 않았다"},
+        {"paragraphs": "011-013", "knows": ["dreamer", "nastenka"], "note": "벤치에서 나눈 대화"},
+        {"paragraphs": "014", "knows": ["dreamer"], "note": "말하지 않은 슬픔"},
+        {"paragraphs": "015-018", "knows": ["dreamer", "nastenka"], "note": "발소리에 놀란 일과 대화"},
+        {"paragraphs": "019", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "괄호 속 생각은 말하지 않았다"},
+        {"paragraphs": "020", "knows": ["dreamer"], "note": "말하지 않은 마음"},
+        {"paragraphs": "021-026", "knows": ["dreamer", "nastenka"], "note": "몽상가가 하루를 이야기한 일"},
+        {"paragraphs": "027", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "남은 희망은 말하지 않았다"},
+        {"paragraphs": "028", "knows": ["dreamer", "nastenka"], "note": "벤치에서 나눈 대화"},
+        {"paragraphs": "029", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "나스텐카의 장난과 몽상가의 속상함"},
+        {"paragraphs": "030-032", "knows": ["dreamer", "nastenka"], "note": "열한 시를 센 일"},
+        {"paragraphs": "033", "knows": ["dreamer"], "note": "겁을 준 것을 후회한 마음"},
+        {"paragraphs": "034", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "달래면서 한 생각은 말하지 않았다"},
+        {"paragraphs": "035-045", "knows": ["dreamer", "nastenka"], "note": "벤치에서 나눈 대화"},
+        {"paragraphs": "046", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "누른 감정은 말하지 않았다"},
+        {"paragraphs": "047-052", "knows": ["dreamer", "nastenka"], "note": "벤치에서 나눈 대화와 헤어지는 인사"},
+        {"paragraphs": "053-055", "knows": ["dreamer"], "note": "다음 날 혼자 나간 일과 생각"}
+      ]
+    },
+    {
+      "chapter": 4,
+      "sourceBlob": "2762a5f1a20ce886fe19464618b0943d101a59da",
+      "rows": [
+        {"paragraphs": "001", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "강둑에서 다시 만난 일"},
+        {"paragraphs": "002-009", "knows": ["dreamer", "nastenka"], "note": "편지가 없다고 알린 일"},
+        {"paragraphs": "010", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "달랠 말을 찾지 못한 마음"},
+        {"paragraphs": "011", "knows": ["dreamer", "nastenka"], "note": "나스텐카의 말"},
+        {"paragraphs": "012", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "몽상가의 아픈 마음"},
+        {"paragraphs": "013-022", "knows": ["dreamer", "nastenka"], "note": "나스텐카의 원망과 몽상가의 제안"},
+        {"paragraphs": "023", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "말하지 못한 몽상가"},
+        {"paragraphs": "024-051", "knows": ["dreamer", "nastenka"], "note": "고백과 대답"},
+        {"paragraphs": "052-059", "knows": ["dreamer", "nastenka"], "note": "함께 살 계획"},
+        {"paragraphs": "060", "knows": ["dreamer", "nastenka"], "note": "할머니의 말이 인용되지만 몽상가를 들이려는 계획과 섞여 할머니는 뺀다"},
+        {"paragraphs": "061-074", "knows": ["dreamer", "nastenka"], "note": "집과 앞날 이야기"},
+        {"paragraphs": "075", "knows": ["dreamer", "nastenka"], "feelingsHiddenFrom": ["nastenka"], "note": "함께 걸은 일. 몽상가의 불안은 말하지 않았다"},
+        {"paragraphs": "076-086", "knows": ["dreamer", "nastenka"], "note": "집으로 가자는 대화"},
+        {"paragraphs": "087", "knows": ["dreamer", "nastenka", "new-lodger"], "feelingsHiddenFrom": ["nastenka", "new-lodger"], "note": "하숙인이 지나가다 멈춘 일"},
+        {"paragraphs": "088-089", "knows": ["dreamer", "nastenka"], "note": "귓속말이라 하숙인은 듣지 못했다"},
+        {"paragraphs": "090", "knows": ["dreamer", "nastenka", "new-lodger"], "note": "하숙인이 나스텐카를 부른 일"},
+        {"paragraphs": "091", "knows": ["dreamer", "nastenka", "new-lodger"], "feelingsHiddenFrom": ["nastenka", "new-lodger"], "note": "다시 만난 두 사람과 입맞춤"},
+        {"paragraphs": "092", "knows": ["dreamer"], "note": "혼자 남은 몽상가"}
+      ]
+    },
+    {
+      "chapter": 5,
+      "sourceBlob": "29c28d659ffe473433bb30ee5d254c68d08c74c2",
+      "rows": [
+        {"paragraphs": "001", "knows": ["dreamer"], "note": "아침을 맞은 몽상가"},
+        {"paragraphs": "002-004", "knows": ["dreamer", "matrona"], "note": "마트로나가 편지를 전한 일"},
+        {"paragraphs": "005-006", "knows": ["dreamer"], "note": "편지를 뜯은 일"},
+        {"paragraphs": "007-008", "knows": ["dreamer", "nastenka"], "note": "나스텐카의 편지"},
+        {"paragraphs": "009", "knows": ["dreamer"], "note": "편지를 읽으며 떠올린 말"},
+        {"paragraphs": "010-014", "knows": ["dreamer", "nastenka"], "note": "나스텐카의 편지. 결혼 소식이 몽상가를 향한 마음과 섞여 하숙인은 뺀다"},
+        {"paragraphs": "015-016", "knows": ["dreamer"], "note": "편지를 읽고 운 일"},
+        {"paragraphs": "017-019", "knows": ["dreamer", "matrona"], "note": "거미줄을 치웠다는 대화"},
+        {"paragraphs": "020-023", "knows": ["dreamer"], "note": "말하지 않은 생각"}
       ]
     }
   ]

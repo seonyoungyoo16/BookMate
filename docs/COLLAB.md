@@ -56,3 +56,4 @@ flowchart LR
 | 2026-12-28 | Claude | `docs/architecture-tabs` | PR | 구조 설명 문서 `docs/architecture.html` 추가(사용자 요청). 클래스 다이어그램, 도서 데이터 인덱싱, 질문 처리 공정, AutoRAG·온톨로지 배치를 탭 네 개로 나눈 HTML·JS 한 파일이며 외부 요청 없이 열린다. 서비스 코드 변경 없음 |
 | 2026-12-28 | Claude | `docs/architecture-ch02` | PR | `docs/architecture.html`에 둘째 밤 내용 반영(사용자 요청). 문단별 아는 인물 표와 `KnowledgeMap`·`CombinedPerspectives`, 인물별 문단 보기(둘째 밤 5명), 비교 결과 추가. 서비스 코드 변경 없음 |
 | 2026-12-29 | Claude | `docs/wiki` | PR | 처음 보는 사람도 이어받을 수 있게 쉬운 말로 쓴 위키 `docs/wiki/` 추가(사용자 요청). 문서 11개와 번호를 붙인 화면 그림 6장. 새로 받은 폴더에서 적힌 순서대로 켜기·추천 질문 바꾸기·검사 명령을 확인했다. 서비스 코드 변경 없음 |
+| 2027-01-02 | Claude | `feat/knowledge-all` | PR | 문단별 아는 인물 표를 두 책의 모든 장(870문단)으로 확장(사용자 요청). 새 파일 `notes-from-underground-knowledge.json`, 모르는 문단이 하나라도 섞인 관계 카드는 빼도록 변경. `backend/` 테스트 133개 통과, 로컬 4B 비교 84회(통과 25/57 → 41/57). 실행 중인 백엔드에 반영. 공유 파일·corpus·`frontend/` 변경 없음 |
