@@ -90,7 +90,7 @@ def main() -> None:
             if only and case["id"] not in only:
                 continue
             request = ChatRequest(
-                book_id="white-nights", character_ids=case["characterIds"], chapters=case["chapters"], question=case["question"]
+                book_id=case.get("bookId", "white-nights"), character_ids=case["characterIds"], chapters=case["chapters"], question=case["question"]
             )
             with Session(engine) as db:
                 turn = service._prepare(db, request, books, search, llm, port)
