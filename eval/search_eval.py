@@ -1,6 +1,6 @@
 """정답이 적힌 문단을 검색이 찾는지만 잰다. 인물의 답은 만들지 않는다.
 
-영어 검색어 만들기(모델 1회) → 검색 → 근거 자르기까지 서비스 코드(service._prepare)를 그대로 거친다.
+영어 검색어 만들기(모델 호출) → 검색 → 근거 자르기까지 서비스 코드(service._prepare)를 그대로 거친다.
 
     python eval/search_eval.py --label before                 # 질문 전부
     python eval/search_eval.py --sets tune --label query      # 일부 묶음만
@@ -37,22 +37,12 @@ class RecordingSearch(AutoRagSearch):
     """검색 서비스가 돌려준 원래 결과를 함께 남긴다."""
 
     last: dict = {}
+    sent: dict = {}
 
-    def search(self, queries, book_id, chapters, deep):
-        self.last = super().search(queries, book_id, chapters, deep)
+    def search(self, queries, book_id, chapters, deep, weights=None):
+        self.sent = {"queries": queries, "weights": weights}
+        self.last = super().search(queries, book_id, chapters, deep, weights)
         return self.last
-
-
-class FixedQuery:
-    """이전 실행의 영어 검색어를 그대로 돌려주는 LLM 자리."""
-
-    model = "이전 검색어"
-
-    def __init__(self, query: str):
-        self._query = query
-
-    def complete(self, *_args, **_kwargs) -> str:
-        return self._query
 
 
 def load_cases(sets: set[str]) -> list[dict]:
@@ -125,21 +115,23 @@ def main() -> None:
     reuse = {}
     if args.reuse:
         rows = map(json.loads, Path(args.reuse).read_text(encoding="utf-8").splitlines())
-        reuse = {row["id"]: row["query"] for row in rows}
+        reuse = {row["id"]: (row["queries"], row["weights"]) for row in rows}
 
     rows = []
     for case in load_cases({item for item in args.sets.split(",") if item}):
         request = ChatRequest(
             book_id=case["bookId"], character_ids=[case["characterId"]], chapters=case["chapters"], question=case["question"]
         )
+        if reuse:
+            service.search_queries = lambda *_args, fixed=reuse[case["id"]]: fixed
         with Session(engine) as db:
-            turn = service._prepare(db, request, books, search, FixedQuery(reuse[case["id"]]) if reuse else llm)
-        query = next(step["detail"].split(": ", 1)[1] for step in turn.trace if step["step"] == "query")
-        row = {"id": case["id"], "set": case["set"], "question": case["question"], "query": query,
+            turn = service._prepare(db, request, books, search, llm)
+        row = {"id": case["id"], "set": case["set"], "question": case["question"],
+               "queries": search.sent["queries"], "weights": search.sent["weights"],
                **measure(case, turn, search.last, texts[case["bookId"]])}
         rows.append(row)
         print(f"{row['id']:>4} 후보 {row['candidates']} 검색 {row['searched']:d} 원문 {row['text']:d} 적중 {row['hit']:d} "
-              f"범위 밖 {len(row['outside'])} | {query}", flush=True)
+              f"범위 밖 {len(row['outside'])} | {' / '.join(row['queries'])}", flush=True)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
