@@ -8,6 +8,18 @@ const CORPUS = "/corpus";
 const SETS = "/workspace/sets";
 const HOME = process.env.AUTORAG_HOME ?? "/workspace/home";
 const env = (name: string, fallback = ""): string => process.env[name] || fallback;
+/**
+ * 엔진은 전체 색인에서 이만큼 뽑은 뒤 고른 장(scope)만 남긴다. 같은 장이 묶음마다 복사돼 있어서,
+ * 기본값(100)으로는 복사본이 자리를 다 채우고 정답 문단이 빠진다. 전체 조각 수(책 2권 3,665개)보다 넉넉히 크게 둔다.
+ */
+const SEARCH_DEPTH = 50_000;
+/** 검색어 하나에서 순위 합치기에 쓸 후보 수 */
+const CANDIDATES = 20;
+/**
+ * 순위 합치기(RRF)의 상수. 흔히 쓰는 60은 후보가 20개뿐일 때 너무 커서, 한 검색어의 1등보다
+ * 두 검색어에서 어중간한 순위로 겹친 글이 앞선다. 작게 두어 앞 순위를 살린다.
+ */
+const RRF_K = 5;
 
 /**
  * AutoRAG의 scope는 폴더 하나만 가리킬 수 있다. 그래서 "고른 장 묶음"마다
@@ -59,6 +71,7 @@ function writeConfig(): void {
 		// 판단 모델(Jev) 대신 같은 채팅 모델이 판단하게 한다. 별도 키가 필요 없다.
 		jev: { backend: "sllm", sllm: { model: { provider: "bookmate", id: env("AGENT_MODEL", env("CHAT_MODEL")) } } },
 		queryDecomposition: { model: { provider: "bookmate", id: env("AGENT_MODEL", env("CHAT_MODEL")) } },
+		limits: { minSyncScopedQueryTopK: SEARCH_DEPTH },
 		minSync: {
 			enabled: true,
 			autoInstall: true,
@@ -104,8 +117,10 @@ let queue: Promise<unknown> = agent
 	});
 
 interface SearchBody {
-	/** 검색어 목록. 보통 [한국어 질문, 영어 검색어] 두 개가 온다. */
+	/** 검색어 목록. 보통 [낱말 검색어, 인물을 풀어 쓴 질문] 두 개가 온다. 깊이 찾기는 마지막 것을 쓴다. */
 	queries: string[];
+	/** 검색어별 비중(queries 와 같은 순서). 없으면 모두 1이다. */
+	weights?: number[];
 	bookId: string;
 	chapters: number[];
 	/** fast: 방법별 검색 결과를 합친다(수 초). deep: AutoRAG Agent가 반복 검색·원문 확인을 한다. */
@@ -202,12 +217,14 @@ async function search(body: SearchBody) {
 		trace.push({ step: "fallback", detail: "Agent가 범위 안 근거를 못 찾아 빠른 검색으로 전환" });
 	}
 
-	// 빠른 검색: 검색어마다 AutoRAG 하이브리드 검색을 돌리고 순위를 합친다 (RRF, k=60).
+	// 빠른 검색: 검색어마다 AutoRAG 하이브리드 검색을 돌리고 순위를 합친다 (RRF).
 	const merged = new Map<string, Hit>();
 	let excluded = 0;
-	for (const query of body.queries) {
+	for (const [index, query] of body.queries.entries()) {
+		const weight = body.weights?.[index] ?? 1;
 		const t0 = Date.now();
-		const hits = await agent.retrieve(query, { scope, topK: 20 });
+		// 엔진이 뽑는 수는 min(topK × 5, minSyncScopedQueryTopK)라서 topK 도 함께 키우고, 쓸 만큼만 앞에서 자른다.
+		const hits = (await agent.retrieve(query, { scope, topK: SEARCH_DEPTH / 5 })).slice(0, CANDIDATES);
 		let kept = 0;
 		hits.forEach((hit, rank) => {
 			if (!inScope(hit.source)) {
@@ -217,7 +234,7 @@ async function search(body: SearchBody) {
 			kept++;
 			const key = `${hit.source}#${hit.content.length}#${hit.content.slice(-80)}`;
 			const entry = merged.get(key) ?? { chapter: chapterOf(hit.source), excerpt: hit.content, score: 0, foundBy: [] };
-			entry.score += 1 / (60 + rank + 1);
+			entry.score += weight / (RRF_K + rank + 1);
 			if (!entry.foundBy.includes(query)) entry.foundBy.push(query);
 			merged.set(key, entry);
 		});
