@@ -197,7 +197,7 @@ class OriginalSearch:
     def __init__(self, *numbers, chapter=1):
         self.numbers, self.chapter = numbers, chapter
 
-    def search(self, queries, book_id, chapters, deep):
+    def search(self, queries, book_id, chapters, deep, weights=None):
         body = "\n\n".join(f"[{pid}] {text}" for pid, text in passages(*self.numbers).items())
         return {"results": [{"chapter": self.chapter, "excerpt": body, "score": 1, "foundBy": []}], "trace": []}
 
@@ -228,7 +228,7 @@ def test_prompt_gets_the_speakers_own_view_and_trace_step(api):
     assert "밤새 걷는다" not in text and "I walked about all night" not in text  # 몽상가 혼자만의 일은 본문도 빼고 준다
     assert service.UNSEEN_PASSAGE in text
     assert "I walked about all night" in data["evidence"][0]["excerpt"]  # 화면에 보이는 근거는 그대로
-    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "perspective", "answer", "cite"]
+    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "query", "perspective", "answer", "cite"]
     saved = client.get(f"/api/sessions/{data['sessionId']}/messages").json()["messages"][-1]
     assert "perspective" in [step["step"] for step in saved["trace"]]
 

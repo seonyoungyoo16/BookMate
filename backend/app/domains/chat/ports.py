@@ -34,8 +34,10 @@ class PerspectiveContext:
 
 
 class SearchPort(Protocol):
-    def search(self, queries: list[str], book_id: str, chapters: list[int], deep: bool) -> dict:
-        """선택한 장 범위 안에서 검색한다. deep 이면 AutoRAG Agent 가 반복 탐색한다.
+    def search(self, queries: list[str], book_id: str, chapters: list[int], deep: bool, weights: list[float] | None = None) -> dict:
+        """선택한 장 범위 안에서 검색한다. deep 이면 AutoRAG Agent 가 마지막 검색어로 반복 탐색한다.
+
+        weights 는 순위를 합칠 때 쓰는 검색어별 비중이다. 없으면 모두 같다.
 
         Returns:
             {"mode": fast|deep, "results": [{chapter, excerpt, score, foundBy}], "trace": [{step, detail, ...}]}

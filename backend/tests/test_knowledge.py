@@ -203,7 +203,7 @@ class Search:
     def __init__(self, excerpts, chapter=2):
         self.excerpts, self.chapter = excerpts, chapter
 
-    def search(self, queries, book_id, chapters, deep):
+    def search(self, queries, book_id, chapters, deep, weights=None):
         return {"results": [{"chapter": self.chapter, "excerpt": text, "score": 1, "foundBy": []} for text in self.excerpts], "trace": []}
 
 

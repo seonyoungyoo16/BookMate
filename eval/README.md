@@ -133,3 +133,25 @@ python eval/ontology_ab.py --cases eval/knowledge_cases.json --repeat 3 --out ev
 ```bash
 python eval/ontology_ab.py --cases eval/knowledge_all_cases.json --repeat 3 --out eval/results/이름.jsonl
 ```
+
+## 검색만 재는 평가
+
+인물의 답을 만들지 않고, 정답이 적힌 문단을 검색이 찾는지만 본다. 답 모델의 말솜씨와 검색의 문제를 나눠 볼 때 쓴다.
+
+| 항목 | 설명 |
+|---|---|
+| `search_cases.json` | 두 책의 질문 26개. `tune` 12개는 고치면서 봤고, `check` 14개는 고친 뒤 한 번만 봤다 |
+| `facts`, `spoilers` | 기존 `questions.json`의 사실 질문 17개와 스포일러 질문 10개를 그대로 쓴다 |
+| 검색 결과 6개에 원문 | 정답 문단의 글자가 절반 이상 검색 결과에 있으면 적중. 문단 번호 없이 잘린 조각도 센다 |
+| 모델에게 준 원문 | 위와 같되, 1,500자로 자른 뒤 실제로 모델에게 넘어간 글만 본다 |
+| 근거 적중 | `run.py`의 "기대 근거 찾음"과 같다. 관계 카드가 정답 문단을 가리켜도 적중이다 |
+| 범위 밖 문단 | 고르지 않은 장의 번호나 본문이 검색 결과에 하나라도 있으면 센다. 0이어야 한다 |
+
+```bash
+# AutoRAG 와 모델이 떠 있을 때. 묶음을 나눠 동시에 돌려도 된다
+python eval/search_eval.py --sets tune,check --label 이름
+python eval/search_eval.py --sets facts,spoilers --label 이름
+python eval/search_eval.py --reuse eval/results/이전.jsonl   # 이전 검색어로 검색 서버만 비교
+```
+
+2027-01-02에 검색 깊이와 검색어를 고친 결과는 [`results/20270102-search.md`](results/20270102-search.md)에 있다.

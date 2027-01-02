@@ -21,6 +21,7 @@ from app.domains.chat.ports import (
     PerspectivePort,
     SearchPort,
 )
+from app.domains.chat.queries import NARRATORS, search_queries
 from app.domains.chat.schemas import (
     ChapterResponse,
     ChatRequest,
@@ -51,13 +52,6 @@ EMPTY_ANSWER_REPLY = "지금은 그 이야기를 제대로 떠올리지 못했�
 # 스트리밍 중인 JSON 에서 reply 값의 시작과, 끝까지 온 이스케이프만 포함한 본문
 REPLY_START = re.compile(r'"reply"\s*:\s*"')
 REPLY_BODY = re.compile(r'(?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^u])*')
-
-QUERY_PROMPT = (
-    "Rewrite the Korean reader's question to a novel's first-person narrator as a short English search "
-    "query for finding the relevant passages in the English text of the novel. Use concrete words likely "
-    "to appear in the text (feelings, people, places, actions). Do not include the book title or author. "
-    "Output only the query, no quotes, at most 12 words."
-)
 
 # 인물의 말투·성격은 book.json characters[].persona 에 둔다. 없으면 DEFAULT_PERSONA 를 쓴다.
 MAX_SPEAKERS = 4
@@ -123,6 +117,12 @@ PERSPECTIVE_INTRO = (
     "위 대목에는 여러 사람의 말과 생각이 섞여 있습니다. 답은 당신({character_name})의 입장에서 하고 "
     "다른 사람이 한 말을 당신의 말이나 마음으로 바꾸지 마세요. 아래에 없는 일은 위 대목에서 확인하세요. "
     "당신의 비밀을 물으면 모른다고 하지 말고 아직 말하지 않겠다고 하되 내용은 지어내지 마세요."
+)
+# 서술자가 아닌 인물에게 붙인다. 없으면 작은 모델이 원문의 "I"를 자기로 읽어 남이 한 말을 자기 말로 옮긴다.
+NARRATOR_NOTE = (
+    "[대목 읽는 법]\n위 대목은 '{narrator}'의 글입니다. 대목의 I, me, my 는 당신이 아니라 '{narrator}'입니다. "
+    "당신('{character_name}')은 대목에서 이름이나 he, she, you 로 나옵니다. "
+    "대목에 나오지 않는 일을 물으면 지어내지 말고 모른다고 답하세요."
 )
 UNSEEN_PASSAGE = "(당신이 없는 자리에서 있었던 일이라 뺐습니다. 이 일을 물으면 모른다고 답하세요.)"
 PRIVATE_RULE = "{ids}에 적힌 다른 인물의 생각과 느낌은 당신이 듣지 못한 것입니다. 당신의 기억처럼 말하지 마세요."
@@ -353,13 +353,12 @@ def _prepare(
     try:
         if request.rag_enabled:
             started = time.perf_counter()
-            query = llm.complete(
-                [{"role": "system", "content": QUERY_PROMPT}, {"role": "user", "content": request.question}]
-            ).strip() or request.question
+            queries, weights = search_queries(llm, request.question, book, speakers, chapters[-1])
             qwen_step = {"step": "qwen", "detail": f"{_model(llm)} · 검색어 생성", "ms": _ms(started)}
-            # 한국어 질문과 영어 검색어를 함께 보낸다. 원문이 영어라서 두 결과를 합친다.
-            found = search.search([request.question, query], book["id"], chapters, request.deep)
-            trace = [qwen_step, {"step": "query", "detail": f"영어 검색어: {query}"}, *found.get("trace", [])]
+            found = search.search(queries, book["id"], chapters, request.deep, weights)
+            # 화면 요약은 첫 query 단계를 보여 주므로 인물을 풀어 쓴 질문(마지막)을 먼저 적는다.
+            query_steps = [{"step": "query", "detail": f"영어 검색어: {query}"} for query in reversed(queries)]
+            trace = [qwen_step, *query_steps, *found.get("trace", [])]
             evidence = _build_evidence(found.get("results", []), chapters, titles)
         else:
             trace = [{"step": "rag", "detail": "off"}]
@@ -472,12 +471,21 @@ def _speaker_messages(turn: Turn, character: dict, answers: list[dict]) -> list[
     evidence = turn.evidence
     if context:
         evidence, _ = _without_unseen(turn.evidence, context.unseen_paragraph_ids, turn.fragments)
-    notes = [_perspective_note(turn, character), _past_talk(turn.history, group)]
+    notes = [_narrator_note(turn, character), _perspective_note(turn, character), _past_talk(turn.history, group)]
     content = _question_with_passages(turn.question, evidence, "\n\n".join(note for note in notes if note))
     said = [f"{speaker['name']}: {answer['reply']}" for speaker, answer in zip(turn.speakers, answers)]
     if said:
         content += "\n\n[방금 다른 인물들이 한 말]\n" + "\n".join(said)
     return [{"role": "system", "content": system}, {"role": "user", "content": content}]
+
+
+def _narrator_note(turn: Turn, character: dict) -> str:
+    """1인칭 원문의 "I"가 누구인지 알려 준다. 말하는 인물이 서술자이거나, 서술자를 모르는 작품이거나, 근거가 없으면 비운다."""
+    narrator = NARRATORS.get(turn.book["id"])
+    name = _names_as_of(turn.book, max(turn.session.chapters or [0])).get(narrator)
+    if not turn.evidence or not name or character["id"] == narrator:
+        return ""
+    return NARRATOR_NOTE.format(narrator=name, character_name=character["name"])
 
 
 def _past_talk(history: list[Message], group: bool) -> str:
