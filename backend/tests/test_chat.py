@@ -26,7 +26,7 @@ class FakeSearch:
         self.calls = []
         self.fail = False
 
-    def search(self, queries, book_id, chapters, deep):
+    def search(self, queries, book_id, chapters, deep, weights=None):
         if self.fail:
             raise ExternalServiceError("검색 실패")
         self.calls.append((queries[-1], book_id, chapters))
@@ -97,9 +97,9 @@ def test_chat_filters_evidence_and_persists_two_messages(ctx):
     assert set(data) == {"sessionId", "reply", "interpretation", "evidence", "trace", "status", "citedIds"}
     assert data["status"] == "answered"
     assert data["citedIds"] == ["WN-01-004"]
-    assert search.calls == [("dreamer meets Nastenka", "white-nights", [1, 2])]
-    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "retrieve", "answer", "cite"]
-    assert data["trace"][1] == {"step": "query", "detail": "영어 검색어: dreamer meets Nastenka"}
+    assert search.calls == [("I meets Nastenka", "white-nights", [1, 2])]
+    assert [step["step"] for step in data["trace"]] == ["qwen", "query", "query", "retrieve", "answer", "cite"]
+    assert data["trace"][1] == {"step": "query", "detail": "영어 검색어: I meets Nastenka"}  # 서술자는 원문처럼 I 로 쓴다
 
     assert [item["chapter"] for item in data["evidence"]] == [1]  # 3장·장 없음은 걸러진다
     evidence = data["evidence"][0]
@@ -125,8 +125,8 @@ def test_session_is_kept_for_same_chapters_and_replaced_when_they_change(ctx):
     assert changed != first
     assert unknown not in (first, changed)
     assert len(client.get(f"/api/sessions/{first}/messages").json()["messages"]) == 4
-    # 이어진 질문에만 앞선 대화가 들어가고, 장을 바꾸면 새로 시작한다 (질문마다 검색어·답변 두 번 호출)
-    assert ["[지금까지 나눈 말]" in llm.calls[i][-1]["content"] for i in (1, 3, 5, 7)] == [False, True, False, False]
+    # 이어진 질문에만 앞선 대화가 들어가고, 장을 바꾸면 새로 시작한다 (질문마다 검색어 두 번·답변 한 번 호출)
+    assert ["[지금까지 나눈 말]" in llm.calls[i][-1]["content"] for i in (2, 5, 8, 11)] == [False, True, False, False]
 
 
 def test_chapter_text_is_served_only_for_selected_chapters(ctx, tmp_path, monkeypatch):

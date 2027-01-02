@@ -21,6 +21,7 @@ from app.domains.chat.ports import (
     PerspectivePort,
     SearchPort,
 )
+from app.domains.chat.queries import search_queries
 from app.domains.chat.schemas import (
     ChapterResponse,
     ChatRequest,
@@ -51,13 +52,6 @@ EMPTY_ANSWER_REPLY = "지금은 그 이야기를 제대로 떠올리지 못했�
 # 스트리밍 중인 JSON 에서 reply 값의 시작과, 끝까지 온 이스케이프만 포함한 본문
 REPLY_START = re.compile(r'"reply"\s*:\s*"')
 REPLY_BODY = re.compile(r'(?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^u])*')
-
-QUERY_PROMPT = (
-    "Rewrite the Korean reader's question to a novel's first-person narrator as a short English search "
-    "query for finding the relevant passages in the English text of the novel. Use concrete words likely "
-    "to appear in the text (feelings, people, places, actions). Do not include the book title or author. "
-    "Output only the query, no quotes, at most 12 words."
-)
 
 # 인물의 말투·성격은 book.json characters[].persona 에 둔다. 없으면 DEFAULT_PERSONA 를 쓴다.
 MAX_SPEAKERS = 4
@@ -353,13 +347,12 @@ def _prepare(
     try:
         if request.rag_enabled:
             started = time.perf_counter()
-            query = llm.complete(
-                [{"role": "system", "content": QUERY_PROMPT}, {"role": "user", "content": request.question}]
-            ).strip() or request.question
+            queries, weights = search_queries(llm, request.question, book, speakers, chapters[-1])
             qwen_step = {"step": "qwen", "detail": f"{_model(llm)} · 검색어 생성", "ms": _ms(started)}
-            # 한국어 질문과 영어 검색어를 함께 보낸다. 원문이 영어라서 두 결과를 합친다.
-            found = search.search([request.question, query], book["id"], chapters, request.deep)
-            trace = [qwen_step, {"step": "query", "detail": f"영어 검색어: {query}"}, *found.get("trace", [])]
+            found = search.search(queries, book["id"], chapters, request.deep, weights)
+            # 화면 요약은 첫 query 단계를 보여 주므로 인물을 풀어 쓴 질문(마지막)을 먼저 적는다.
+            query_steps = [{"step": "query", "detail": f"영어 검색어: {query}"} for query in reversed(queries)]
+            trace = [qwen_step, *query_steps, *found.get("trace", [])]
             evidence = _build_evidence(found.get("results", []), chapters, titles)
         else:
             trace = [{"step": "rag", "detail": "off"}]
